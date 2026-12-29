@@ -1,0 +1,2082 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>EVSmart — مستشار تحويل الأسطول الكهربائي</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#020B16;--bg2:#061220;--bg3:#0A1C30;--bg4:#0F2540;
+  --bdr:#1A3050;--bdr2:#264870;
+  --blue:#0EA5E9;--b2:#38BDF8;--b3:#7DD3FC;
+  --green:#10B981;--g2:#34D399;
+  --yel:#F59E0B;--org:#F97316;
+  --red:#EF4444;--pur:#A78BFA;
+  --txt:#E2E8F0;--mt:#5A7A99;--mt2:#2A4464;
+  --gold:#F59E0B;
+}
+body{background:var(--bg);font-family:'Segoe UI',Tahoma,sans-serif;color:var(--txt);min-height:100vh;direction:rtl}
+*{scrollbar-width:thin;scrollbar-color:var(--bdr2) var(--bg)}
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-thumb{background:var(--bdr2);border-radius:3px}
+input,select,button{font-family:inherit}
+input[type=range]{-webkit-appearance:none;width:100%;height:4px;border-radius:2px;background:var(--bdr2);outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:var(--blue);cursor:pointer;box-shadow:0 0 8px #0EA5E944}
+input[type=number],input[type=text],input[type=date],input[type=time],select{
+  background:var(--bg3);border:1px solid var(--bdr);border-radius:7px;
+  color:var(--txt);padding:7px 10px;font-size:12px;width:100%;transition:border-color .15s}
+input:focus,select:focus{outline:none;border-color:var(--b2);box-shadow:0 0 0 2px rgba(56,189,248,.08)}
+button{cursor:pointer;border:none;transition:all .2s;font-family:inherit}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+@keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+.fade{animation:fadeUp .3s ease forwards}
+.panel{background:var(--bg2);border:1px solid var(--bdr);border-radius:14px;padding:18px}
+.sm{background:var(--bg2);border:1px solid var(--bdr);border-radius:10px;padding:12px}
+.badge{display:inline-flex;align-items:center;gap:3px;padding:2px 9px;border-radius:20px;font-size:11px;font-weight:700}
+.bg{background:rgba(16,185,129,.12);color:var(--green);border:1px solid rgba(16,185,129,.25)}
+.by{background:rgba(245,158,11,.12);color:var(--yel);border:1px solid rgba(245,158,11,.25)}
+.br{background:rgba(239,68,68,.12);color:var(--red);border:1px solid rgba(239,68,68,.25)}
+.bb{background:rgba(14,165,233,.12);color:var(--b2);border:1px solid rgba(14,165,233,.25)}
+.bp{background:rgba(167,139,250,.12);color:var(--pur);border:1px solid rgba(167,139,250,.25)}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th{background:var(--bg3);color:var(--mt);font-weight:600;padding:9px 10px;text-align:right;border-bottom:1px solid var(--bdr);white-space:nowrap;font-size:11px}
+td{padding:8px 10px;border-bottom:1px solid rgba(26,48,80,.4);vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:rgba(14,165,233,.02)}
+.btn-p{padding:11px 22px;border-radius:9px;background:linear-gradient(135deg,#0EA5E9,#0369A1);color:#fff;font-weight:700;font-size:13px;box-shadow:0 4px 16px rgba(14,165,233,.25)}
+.btn-p:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 6px 22px rgba(14,165,233,.38)}
+.btn-p:disabled{opacity:.38;cursor:not-allowed}
+.btn-g{padding:8px 14px;border-radius:8px;background:transparent;color:var(--mt);border:1px solid var(--bdr);font-size:12px;font-weight:600}
+.btn-g:hover{border-color:var(--bdr2);color:var(--txt)}
+.btn-sci{padding:8px 14px;border-radius:8px;background:rgba(167,139,250,.1);color:var(--pur);border:1px solid rgba(167,139,250,.3);font-size:12px;font-weight:700}
+.btn-sci:hover{background:rgba(167,139,250,.18)}
+.btn-upd{padding:11px 22px;border-radius:9px;background:linear-gradient(135deg,#10B981,#059669);color:#fff;font-weight:700;font-size:13px}
+.btn-upd:hover{transform:translateY(-1px)}
+.tab-btn{padding:8px 14px;border-radius:8px;font-size:12px;font-weight:700;border:1px solid transparent;background:transparent;color:var(--mt)}
+.tab-btn.active{border-color:var(--b2);background:rgba(56,189,248,.1);color:var(--b2)}
+.tab-btn:hover:not(.active){color:var(--txt);border-color:var(--bdr)}
+.pbar{height:6px;border-radius:3px;background:var(--bdr2);overflow:hidden}
+.pfill{height:100%;border-radius:3px;transition:width .7s cubic-bezier(.34,1.56,.64,1)}
+.divider{height:1px;background:var(--bdr);margin:14px 0}
+.sci-box{background:rgba(167,139,250,.06);border:1px solid rgba(167,139,250,.2);border-radius:10px;padding:14px}
+.heat-badge{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:6px;font-size:11px;font-weight:700;background:rgba(249,115,22,.12);color:#F97316;border:1px solid rgba(249,115,22,.25)}
+#toast{display:none;position:fixed;bottom:24px;left:50%;transform:translateX(-50%);padding:11px 22px;border-radius:10px;font-size:13px;font-weight:700;z-index:9999;font-family:inherit;direction:rtl;white-space:nowrap}
+.mode-toggle{display:flex;align-items:center;gap:8px;padding:6px 12px;border-radius:8px;background:var(--bg3);border:1px solid var(--bdr);cursor:pointer}
+.winner{border-color:var(--green)!important;background:rgba(16,185,129,.05)!important}
+input[type=date]{color-scheme:dark}
+.conf-bar{height:8px;border-radius:4px;background:var(--bdr2);overflow:hidden;margin-top:6px}
+</style>
+</head>
+<body>
+
+<header style="background:rgba(2,11,22,.97);border-bottom:1px solid var(--bdr);padding:13px 20px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;backdrop-filter:blur(20px);flex-wrap:wrap;gap:10px">
+  <div style="display:flex;align-items:center;gap:11px">
+    <div style="width:44px;height:44px;border-radius:13px;background:linear-gradient(135deg,#0EA5E9,#0369A1);display:flex;align-items:center;justify-content:center;font-size:22px;box-shadow:0 0 22px rgba(14,165,233,.45);flex-shrink:0">⚡</div>
+    <div>
+      <div style="font-size:17px;font-weight:800;color:#F0F9FF">EVSmart — مستشار تحويل الأسطول الكهربائي</div>
+      <div style="font-size:10px;color:var(--b2)">تقدير احتياجات الشحن لأساطيل التأجير · يبدأ ببيانات تجريبية</div>
+    </div>
+  </div>
+  <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+    <div id="modeToggle" class="mode-toggle" title="تبديل بين وضع صاحب المحل والعرض العلمي">
+      <span id="modeIcon">👤</span>
+      <span id="modeLabel" style="font-size:11px;font-weight:700;color:var(--b2)">وضع صاحب المحل</span>
+    </div>
+    <div id="stbar" style="display:flex;gap:5px;flex-wrap:wrap"></div>
+  </div>
+</header>
+
+<main style="max-width:1160px;margin:0 auto;padding:22px 14px 70px" id="main"></main>
+<div id="toast"></div>
+
+<footer style="text-align:center;padding:14px;border-top:1px solid #061220;font-size:10px;color:#1A3050">
+  EVSmart · نموذج أولي مستوحى من بحث أحمد علي العنزي حول شحن أساطيل التأجير
+</footer>
+
+<script>
+// ═══════════════════════════════════════════════════
+//  VEHICLE AND CHARGER DEFAULTS
+// ═══════════════════════════════════════════════════
+const DEFAULTS = {
+  CAR_MAP: {
+    __proto__: null,
+    "Toyota Camry":       { ev:"Tesla S",              bs:98,  ke:535 },
+    "Toyota Corolla":     { ev:"MG4 EV",               bs:62,  ke:450 },
+    "Toyota Yaris":       { ev:"Toyota BZ4X",          bs:67,  ke:460 },
+    "Toyota Land Cruiser":{ ev:"BMW iX",               bs:112, ke:521 },
+    "Toyota Hilux":       { ev:"BMW iX",               bs:112, ke:521 },
+    "Toyota Rush":        { ev:"Hyundai Ioniq 5",      bs:68,  ke:230 },
+    "Hyundai Accent":     { ev:"Hyundai Ioniq 5",      bs:68,  ke:230 },
+    "Hyundai Sonata":     { ev:"Tesla S",              bs:98,  ke:535 },
+    "Hyundai Elantra":    { ev:"Skoda Enyaq iV 60",   bs:62,  ke:390 },
+    "Hyundai Tucson":     { ev:"Volvo XC40",           bs:78,  ke:412 },
+    "Hyundai Santa Fe":   { ev:"Volvo XC40",           bs:78,  ke:412 },
+    "Hyundai Azera":      { ev:"Lucid Air",            bs:88,  ke:684 },
+    "Hyundai Fan H1":     { ev:"Volvo XC40",           bs:78,  ke:412 },
+    "Kia Cerato":         { ev:"Hyundai Ioniq 5",      bs:68,  ke:230 },
+    "Kia Rio":            { ev:"Hyundai Ioniq 5",      bs:68,  ke:230 },
+    "Kia Sportage":       { ev:"Volvo XC40",           bs:78,  ke:412 },
+    "Kia Optima":         { ev:"Hyundai Ioniq 5",      bs:68,  ke:230 },
+    "Kia Cadenza":        { ev:"Lucid Air",            bs:88,  ke:684 },
+    "Honda Accord":       { ev:"Tesla S",              bs:98,  ke:535 },
+    "Nissan Sunny":       { ev:"Nissan Ariya",         bs:75,  ke:350 },
+    "Chevrolet Malibu":   { ev:"Lucid Air",            bs:88,  ke:684 },
+    "Chevrolet Suburban": { ev:"BMW iX",               bs:112, ke:521 },
+    "Renault Megane":     { ev:"Lucid Air",            bs:88,  ke:684 },
+    "Ford Taurus":        { ev:"Hyundai Ioniq 5",      bs:68,  ke:230 },
+  },
+
+  // Illustrative power and cost assumptions
+  CHARGERS: [
+    {id:"ac7",  lbl:"AC 7.2 kW",  pw:7.2,  cu:2800,  ci:3500,  std:"AC"},
+    {id:"ac22", lbl:"AC 22 kW",   pw:22,   cu:5500,  ci:5000,  std:"AC"},
+    {id:"dc50", lbl:"DC 50 kW",   pw:50,   cu:22000, ci:18000, std:"DC"},
+    {id:"dc100",lbl:"DC 100 kW",  pw:100,  cu:45000, ci:30000, std:"DC"},
+  ],
+
+};
+
+// Saudi heat correction factors (proposed addition)
+// درجات الحرارة المتوسطة للصيف (°م) للمدن السعودية الرئيسية
+// قيم افتراضية لأغراض المقارنة
+const CITY_TEMPS = {
+  "الرياض":           44,
+  "الدمام":           42,
+  "جدة":              38,
+  "مكة المكرمة":      42,
+  "المدينة المنورة":  40,
+  "أبها":             28,
+  "تبوك":             36,
+  "الطائف":           32,
+  "حائل":             38,
+  "بريدة":            42,
+  "نجران":            40,
+  "الجوف":            40,
+};
+
+// حساب معامل الحرارة من درجة الحرارة
+// المعادلة: factor = 1 + ((T - 25) / 10 × 0.06)
+// معامل تقريبي للنموذج الأولي
+// كل 10°م فوق 25° → فقدان 6% إضافي من المدى (تقدير محافظ)
+// الحد الأقصى: 30% فقدان
+function calcHeatFactor(tempC){
+  if(tempC <= 25) return {f:1.0, loss:0};
+  const loss = Math.min(0.30, (tempC - 25) / 10 * 0.06);
+  return { f: Math.round((1 + loss)*1000)/1000, loss: Math.round(loss*1000)/10 };
+}
+
+// الحصول على معامل المدينة أو المدخل يدوياً
+function getHeatFactor(){
+  const t = S.customTemp != null ? S.customTemp : (CITY_TEMPS[S.city] || 40);
+  return { ...calcHeatFactor(t), temp: t };
+}
+
+const FUEL_PRICES = {"91":0.75,"95":0.90,"diesel":0.67};
+
+// ═══════════════════════════════════════════════════
+//  HELPERS
+// ═══════════════════════════════════════════════════
+function escapeHtml(value){
+  const entities = {"&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"};
+  return String(value ?? "").replace(/[&<>"']/g, character => entities[character]);
+}
+function toh(t){const[h,m]=(t||"08:00").split(":").map(Number);return h+m/60;}
+function htos(h){
+  const minutes = Math.round(h * 60) % (24 * 60);
+  return String(Math.floor(minutes / 60)).padStart(2, "0") + ":" + String(minutes % 60).padStart(2, "0");
+}
+function today(){return new Date().toISOString().split("T")[0];}
+function addDays(d,n){const x=new Date(d);x.setDate(x.getDate()+n);return x.toISOString().split("T")[0];}
+function daysBetween(a,b){return Math.max(1,Math.round((new Date(b)-new Date(a))/864e5));}
+function sar(n){return(+n||0).toLocaleString("ar-SA")+" ر.س";}
+function effC(e){return e>=80?"#10B981":e>=60?"#F59E0B":"#EF4444";}
+
+function showToast(msg,color){
+  const t=document.getElementById("toast");
+  t.textContent=msg;
+  t.style.cssText="display:block;position:fixed;bottom:24px;left:50%;transform:translateX(-50%);padding:11px 22px;border-radius:10px;font-size:13px;font-weight:700;z-index:9999;font-family:inherit;direction:rtl;white-space:nowrap;background:#0A1E34;border:1px solid "+(color||"#10B981")+";color:"+(color||"#10B981");
+  clearTimeout(t._t);t._t=setTimeout(()=>t.style.display="none",3200);
+}
+
+// CE formula from thesis Section 3.2.1.3
+function calcCE(bs, ke, ku){
+  if(ku<=0) return 0;
+  if(ku>=ke) return bs;
+  return Math.round(bs*ku/ke*10)/10;
+}
+
+// ═══════════════════════════════════════════════════
+//  MONTE CARLO SIMULATION (simplified, thesis Ch.4)
+// ═══════════════════════════════════════════════════
+// ═══════════════════════════════════════════════════════════════
+//  BOOTSTRAP SIMULATION
+//  بديل Monte Carlo مبني على عقود المستخدم الحقيقية (Bootstrap Sampling)
+//  لكل سيناريو: نسحب عشوائياً من عقودك → نشغّل خوارزمية الجدولة → نقيس الكفاءة
+//  الفرق عن Monte Carlo الكلاسيكي: نستخدم التوزيع الفعلي من بياناتك
+//  بدلاً من توزيعات نظرية (Gen.Pareto / Gen.Extreme Value)
+// ═══════════════════════════════════════════════════════════════
+function bootstrapSimulation(contracts, chargerPw, nChargers, fleetSize, iterations=1000){
+  if(!contracts || !contracts.length || nChargers < 1) return null;
+
+  const results = [];
+
+  for(let iter=0; iter<iterations; iter++){
+    // ① Bootstrap: سحب عشوائي من عقودك الفعلية (with replacement)
+    //    نمثّل ليلة تشغيل فعلية — كل سيارة في الأسطول تأخذ عقداً عشوائياً
+    const night = Array.from({length: fleetSize}, ()=>{
+      const c = contracts[Math.floor(Math.random() * contracts.length)];
+      return {
+        ce:    c.ce    || 67,
+        dropH: c.dropoff_h != null ? c.dropoff_h : 18,
+        pickH: c.pickup_h  != null ? c.pickup_h  : 7,
+      };
+    });
+
+    // ② ضبط نافذة الشحن — الاستلام في اليوم التالي إذا < التسليم
+    night.forEach(v=>{
+      if(v.pickH <= v.dropH) v.pickH += 24;
+    });
+
+    // ③ ترتيب الأولوية: الأعلى إلحاحاً أولاً
+    //    إلحاح = CE ÷ نافذة الشحن المتاحة (كلما ضاقت النافذة، زاد الإلحاح)
+    night.sort((a,b)=>{
+      const urgA = a.ce / Math.max(0.5, a.pickH - a.dropH);
+      const urgB = b.ce / Math.max(0.5, b.pickH - b.dropH);
+      return urgB - urgA;
+    });
+
+    // ④ تشغيل خوارزمية الجدولة (Priority-Based — مطابق لرسالتك الفصل 4)
+    const chargerFree = Array(nChargers).fill(0); // وقت انتهاء كل شاحن
+    let totalServed = 0, totalNotServed = 0;
+
+    night.forEach(v=>{
+      // ابحث عن أول شاحن فارغ (الأقل انتظاراً)
+      let bestIdx = 0;
+      for(let c=1; c<nChargers; c++){
+        if(chargerFree[c] < chargerFree[bestIdx]) bestIdx = c;
+      }
+      const startTime = Math.max(v.dropH, chargerFree[bestIdx]);
+      const endTime   = startTime + v.ce / chargerPw;
+
+      if(startTime < v.pickH){
+        // الشاحن متاح قبل موعد الاستلام — شحن كامل أو جزئي
+        const actualEnd   = Math.min(endTime, v.pickH);
+        const energyGiven = (actualEnd - startTime) * chargerPw;
+        totalServed       += Math.min(energyGiven, v.ce);
+        totalNotServed    += Math.max(0, v.ce - energyGiven);
+        chargerFree[bestIdx] = actualEnd;
+      } else {
+        // الشاحن غير متاح — السيارة لا تُشحن
+        totalNotServed += v.ce;
+      }
+    });
+
+    // ⑤ نسبة الكفاءة لهذا السيناريو
+    const total = totalServed + totalNotServed;
+    const effPct = total > 0 ? (totalServed / total) * 100 : 0;
+    results.push({
+      eff:         effPct,
+      served:      totalServed,
+      notServed:   totalNotServed,
+    });
+  }
+
+  // ⑥ إحصاءات النتائج (مرتبة تصاعدياً)
+  results.sort((a,b) => a.eff - b.eff);
+  const effValues = results.map(r => r.eff);
+  const mean = effValues.reduce((a,b)=>a+b,0) / iterations;
+  const totalServedAll    = results.reduce((a,r)=>a+r.served,0)    / iterations;
+  const totalNotServedAll = results.reduce((a,r)=>a+r.notServed,0) / iterations;
+
+  return {
+    // نسب الكفاءة
+    mean:    Math.round(mean),
+    p10:     Math.round(effValues[Math.floor(iterations*0.10)]),  // أسوأ 10% ليلة
+    p50:     Math.round(effValues[Math.floor(iterations*0.50)]),  // الوسيط
+    p90:     Math.round(effValues[Math.floor(iterations*0.90)]),  // أفضل 10% ليلة
+    // طاقة متوسطة
+    avgServed:    Math.round(totalServedAll),
+    avgNotServed: Math.round(totalNotServedAll),
+    // ما هي نسبة الليالي التي تتجاوز 85% كفاءة؟
+    pctNightsAbove85: Math.round(effValues.filter(e=>e>=85).length/iterations*100),
+    pctNightsAbove70: Math.round(effValues.filter(e=>e>=70).length/iterations*100),
+  };
+}
+
+// دالة مساعدة: اختر العدد الأمثل من الشواحن بناءً على هدف كفاءة
+function findOptimalN(contracts, chargerPw, fleetSize, targetEff=85, maxN=30){
+  for(let n=1; n<=maxN; n++){
+    const result = bootstrapSimulation(contracts, chargerPw, n, fleetSize, 300);
+    if(result && result.p10 >= targetEff) return {n, result};
+  }
+  return {n: maxN, result: bootstrapSimulation(contracts, chargerPw, maxN, fleetSize, 300)};
+}
+
+// ═══════════════════════════════════════════════════
+//  STATE
+// ═══════════════════════════════════════════════════
+const S = {
+  phase: "contracts",
+  sciMode: false,
+  city: "الرياض",
+  tariff: 0.18,
+  dailyRate: 300,
+  contracts: [],
+  analysis: null,
+  evFleet: [],
+  chargerMix: [],
+  infraResult: null,
+  bookings: [],
+  schedResult: null,
+  dirty: false,
+  customTemp: null,  // null = استخدم درجة حرارة المدينة تلقائياً
+  // User-defined charger prices (optional — overrides defaults)
+  chargerPrices: {
+    ac7:  {unit:null,inst:null},
+    ac22: {unit:null,inst:null},
+    dc50: {unit:null,inst:null},
+    dc100:{unit:null,inst:null},
+  },
+};
+
+function set(p){ if(p) Object.assign(S,p); render(); }
+
+// ═══════════════════════════════════════════════════
+//  SYNTHETIC DEMO DATA
+// ═══════════════════════════════════════════════════
+function makeDemo(){
+  const cars = Object.keys(DEFAULTS.CAR_MAP);
+  const out = [];
+  const referenceDate = today();
+  for(let i=0;i<30;i++){
+    const car = cars[i % cars.length];
+    const spec = DEFAULTS.CAR_MAP[car];
+    const days = 1+Math.floor(Math.random()*7);
+    const kp   = 10000+Math.floor(Math.random()*90000);
+    const startDate = addDays(referenceDate, -(15 + Math.floor(Math.random() * 120)));
+    const ku = (80 + Math.floor(Math.random() * 160)) * days;
+    const kd   = kp + Math.max(50, ku);
+    out.push({
+      id:i+1, car_petrol:car,
+      pickup_h: 7 + Math.floor(Math.random() * 4),
+      dropoff_h: 17 + Math.floor(Math.random() * 5),
+      start_date: startDate,
+      end_date: addDays(startDate, days),
+      days, kp, kd,
+      tank:50+Math.floor(Math.random()*40),
+      fuel_grade:"95",
+      daily_rate:200+Math.floor(Math.random()*200),
+      // Auto-filled
+      car_ev: spec.ev, bs: spec.bs, ke: spec.ke,
+    });
+  }
+  return out;
+}
+
+// ═══════════════════════════════════════════════════
+//  ANALYSIS ENGINE
+// ═══════════════════════════════════════════════════
+function analyzeContracts(contracts){
+  if(!contracts.length) return null;
+  const valid = contracts.filter(c=>c.kd>c.kp && c.days>0 && c.bs && c.ke);
+  if(!valid.length) return null;
+
+  valid.forEach(c=>{
+    // ── الكيلومترات ─────────────────────────────────────────────
+    c.ku       = c.kd - c.kp;                    // إجمالي كم العقد
+    c.daily_km = c.ku / c.days;                  // كم يومي
+
+    // ── CE اليومي — الإصلاح الجوهري ────────────────────────────
+    // CE يجب أن يُحسب على أساس الكيلومترات اليومية لا إجمالي العقد
+    // لأن السيارة تُشحن كل ليلة، لا مرة واحدة للعقد كله
+    //
+    // المعادلة (رسالتك Section 3.2.1.3):
+    //   CE = Bs × Ku_يومي / Ke    إذا Ku_يومي < Ke
+    //   CE = Bs                    إذا Ku_يومي ≥ Ke (شحن كامل)
+    c.ce_daily = calcCE(c.bs, c.ke, c.daily_km); // CE لكل ليلة ← هذا ما يهم البنية التحتية
+    c.ce       = c.ce_daily;                       // نستخدم اليومي في كل الحسابات
+
+    // ── نافذة الشحن اليومية ─────────────────────────────────────
+    // من وقت التسليم (dropoff) حتى وقت الاستلام (pickup) في اليوم التالي
+    const dh = c.dropoff_h ?? 18;
+    const ph = c.pickup_h ?? 7;
+    c.charge_window = ph <= dh ? (24 - dh) + ph : ph - dh;
+  });
+
+  const mean = arr=>arr.reduce((a,b)=>a+b,0)/arr.length;
+  const std  = arr=>{const m=mean(arr);return Math.sqrt(arr.reduce((a,b)=>a+(b-m)**2,0)/arr.length);};
+  const pct  = (arr,p)=>{const s=[...arr].sort((a,b)=>a-b);return s[Math.floor(s.length*p/100)]||s[s.length-1];};
+
+  const dkm  = valid.map(c=>c.daily_km).filter(x=>x>0&&x<2000);
+  const days  = valid.map(c=>c.days);
+  const ces   = valid.map(c=>c.ce);
+  const puh   = valid.map(c=>c.pickup_h).filter(x=>x!=null);
+  const doh   = valid.map(c=>c.dropoff_h).filter(x=>x!=null);
+  const cw    = valid.map(c=>c.charge_window).filter(x=>x>0);
+
+  const heat  = getHeatFactor();
+  const p75daily = pct(dkm,75);
+  const p95daily = pct(dkm,95);
+  const recBat_p75 = Math.round(p75daily * 0.18 * heat.f / 5)*5;
+  const recBat_p95 = Math.round(p95daily * 0.18 * heat.f / 5)*5;
+
+  // Monthly distribution
+  const months=Array(12).fill(0);
+  valid.forEach(c=>{try{months[new Date(c.start_date).getMonth()]++;}catch(e){}});
+  const peakMonth=["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"][months.indexOf(Math.max(...months))];
+  const peakRatio=Math.round(Math.max(...months)/mean(months.filter(x=>x>0))*100);
+
+  // Fuel cost
+  const avgFuelPerKm = valid.reduce((s,c)=>{
+    const grade=c.fuel_grade||"95";
+    const priceL=FUEL_PRICES[grade]||0.90;
+    const kmL=c.tank&&c.daily_km? Math.max(8,c.tank/50*13) : 13;
+    return s+priceL/kmL;
+  },0)/valid.length;
+
+  // Confidence
+  const conf = valid.length<20?"ضعيف":valid.length<50?"مقبول":valid.length<100?"جيد":"ممتاز";
+  const confPct = Math.min(100,Math.round(valid.length/100*80+20));
+
+  // حساب ذروة الطلب المتزامن من بيانات المستخدم الفعلية
+  // نعد كم سيارة تُسلَّم في كل ساعة ونجد أعلى نافذة ساعتين
+  const hourCount = Array(24).fill(0);
+  valid.forEach(c=>{ const h=Math.round(c.dropoff_h||18)%24; hourCount[h]++; });
+  let peak2h = 0;
+  for(let h=0;h<24;h++){
+    const window2h = hourCount[h] + hourCount[(h+1)%24];
+    if(window2h > peak2h) peak2h = window2h;
+  }
+  const peakFraction = valid.length > 0 ? Math.round(peak2h/valid.length*100)/100 : 0.27;
+  const chargeWinMedian = Math.round(mean(cw)*10)/10;
+
+  return {
+    n:valid.length, valid,
+    daily_km:{ mean:Math.round(mean(dkm)), median:Math.round(pct(dkm,50)), std:Math.round(std(dkm)), p25:Math.round(pct(dkm,25)), p75:Math.round(p75daily), p95:Math.round(p95daily) },
+    days:{ mean:Math.round(mean(days)*10)/10, median:Math.round(pct(days,50)) },
+    ce:{ mean:Math.round(mean(ces)*10)/10, median:Math.round(pct(ces,50)) },
+    pickup:{ mean:Math.round(mean(puh)*10)/10, median:Math.round(pct(puh,50)) },
+    dropoff:{ mean:Math.round(mean(doh)*10)/10, median:Math.round(pct(doh,50)) },
+    charge_window: chargeWinMedian,
+    peak2h, peakFraction,
+    hourCount,
+    total_daily_ce: Math.round(mean(ces)*valid.length/mean(days)),
+    recBat_p75, recBat_p95,
+    peakMonth, peakRatio,
+    heat, avgFuelPerKm:Math.round(avgFuelPerKm*1000)/1000,
+    conf, confPct,
+    months,
+  };
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  INFRA ANALYSIS — Bootstrap-based
+//  الحساب:
+//  ① نافذة الشحن = من وسيط التسليم إلى وسيط الاستلام (من عقودك)
+//  ② لكل نوع شاحن: نجد أقل عدد يحقق 85% كفاءة في P10 (أسوأ 10% ليلة)
+//  ③ Bootstrap 500 سيناريو لكل عدد مرشح حتى نجد الأمثل
+// ═══════════════════════════════════════════════════════════════
+function analyzeInfra(){
+  const A       = S.analysis;
+  const evFleet = S.evFleet;
+  if(!evFleet.length) return null;
+
+  const totalCars = evFleet.reduce((a,v)=>a+v.count, 0) || 1;
+  const avgBs     = evFleet.reduce((a,v)=>a+v.bs*v.count, 0) / totalCars;
+  const avgRCE    = A ? A.ce.mean : avgBs * 0.55;
+
+  // ── نافذة الشحن من عقود المستخدم ─────────────────────────────
+  const chargeWin = A ? Math.max(4, A.charge_window) : 12;
+
+  // ── عقود المستخدم الصالحة للـ Bootstrap ──────────────────────
+  const contracts = A ? A.valid : [];
+
+  return DEFAULTS.CHARGERS.map(ch => {
+    const timePerCar     = avgRCE / ch.pw;
+    const carsPerCharger = Math.max(1, Math.floor(chargeWin / timePerCar));
+
+    // ① الحد الأدنى الرياضي: ceil(إجمالي السيارات ÷ سيارات/شاحن)
+    const nMin = Math.max(2, Math.ceil(totalCars / carsPerCharger));
+
+    // ② Bootstrap: اختبر N من nMin حتى nMin+5 وابحث عن أفضل نتيجة
+    let optN   = nMin;
+    let bestMC = null;
+
+    if(contracts.length >= 5){
+      // ابحث عن أقل N يحقق P10 ≥ 85% (أسوأ 10% ليلة تحقق 85% كفاءة)
+      // نبحث من nMin حتى nMin×2+4 لضمان إيجاد الحل
+      const searchMax = Math.min(50, nMin * 2 + 4);
+      for(let n = nMin; n <= searchMax; n++){
+        const mc = bootstrapSimulation(contracts, ch.pw, n, totalCars, 500);
+        if(!bestMC || mc.p10 > bestMC.p10){
+          bestMC = mc;
+          optN   = n;
+        }
+        // وجدنا الحل الأمثل — أقل عدد يحقق P10 ≥ 85%
+        if(mc.p10 >= 85){ optN = n; bestMC = mc; break; }
+      }
+    } else {
+      // لا يوجد عقود كافية — استخدم الحساب الرياضي فقط
+      optN   = nMin;
+      bestMC = null;
+    }
+
+    // ③ الكفاءة: من Bootstrap إن وُجد، وإلا رياضياً
+    const eff = bestMC
+      ? bestMC.p50
+      : Math.min(100, Math.round(optN * ch.pw * chargeWin / (totalCars * avgRCE) * 100));
+
+    // ④ التكاليف
+    const priceUnit = (S.chargerPrices[ch.id]?.unit) || ch.cu;
+    const priceInst = (S.chargerPrices[ch.id]?.inst) || ch.ci;
+    const infraCost = (priceUnit + priceInst) * optN;
+
+    const daily = totalCars * S.dailyRate * 0.8;
+    const ec    = totalCars * avgRCE * S.tariff;
+    const mp    = (daily - ec) * 30;
+    const roi   = infraCost > 0 && mp > 0 ? Math.ceil(infraCost / mp) : 999;
+
+    // ⑤ النقاط
+    const sizeBonus = totalCars <= 8
+      ? (ch.pw <= 22 ? 25 : 5)
+      : totalCars <= 20
+        ? (ch.pw === 22 ? 25 : ch.pw === 50 ? 20 : 5)
+        : (ch.pw >= 50 ? 25 : 5);
+    const score = Math.round(eff*0.45 + Math.max(0,100-roi*2)*0.35 + sizeBonus*0.20);
+
+    return {
+      ...ch,
+      priceUnit, priceInst,
+      optN, eff, infraCost, roi, score,
+      chTime:        timePerCar.toFixed(1),
+      avgRCE:        Math.round(avgRCE),
+      carsPerCharger,
+      chargeWin:     Math.round(chargeWin * 10) / 10,
+      nMin,
+      mc: bestMC,  // نتائج Bootstrap للعرض في الوضع العلمي
+    };
+  }).sort((a,b) => b.score - a.score);
+}
+
+function runSchedule(){
+  const bks=S.bookings;
+  if(!bks.length) return null;
+  let pool=[];
+  const mix=S.chargerMix.length?S.chargerMix:[{chId:"ac22",count:3}];
+  mix.forEach(m=>{const ch=DEFAULTS.CHARGERS.find(c=>c.id===m.chId);if(ch)for(let i=0;i<m.count;i++)pool.push({pid:pool.length+1,...ch,free:0});});
+  if(!pool.length) pool=[{pid:1,...DEFAULTS.CHARGERS[1],free:0}];
+
+  const items=bks.map((b,i)=>{
+    const ev=S.evFleet.find(v=>v.id===b.evId)||S.evFleet[0]||{bs:68,ke:350};
+    const soc=b.soc??30;
+    const ku=ev.ke*(1-soc/100);
+    const ce=calcCE(ev.bs,ev.ke,ku);
+    const dh=toh(b.dropTime||"18:00");
+    const ph=toh(b.pickTime||"07:00")+(toh(b.pickTime||"07:00")<=dh?24:0);
+    const daysLeft=Math.max(1,daysBetween(today(),b.endDate||today()));
+    const urg=ce/Math.max(0.5,ph-dh);
+    const score=urg*0.45+(1/daysLeft)*0.35+(100-soc)/100*0.2;
+    return{...b,i,ce:Math.round(ce*10)/10,dh,ph,daysLeft,score,
+      startH:null,endH:null,chargerPid:null,chargerLbl:"",served:0,notServed:0,status:"none"};
+  });
+
+  const sorted=[...items].sort((a,b)=>b.score-a.score);
+  const hourly=Array(24).fill(0);
+  let ts=0,tns=0;
+  sorted.forEach(v=>{
+    let best=pool[0];
+    pool.forEach(c=>{if(c.free<best.free||(c.free===best.free&&c.pw>best.pw))best=c;});
+    const st=Math.max(v.dh,best.free),en=st+v.ce/best.pw;
+    if(st<v.ph){
+      const ae=Math.min(en,v.ph);
+      v.startH=st;v.endH=ae;v.chargerPid=best.pid;v.chargerLbl=best.lbl;
+      v.served=Math.round((ae-st)*best.pw*10)/10;
+      v.notServed=Math.max(0,Math.round((v.ce-v.served)*10)/10);
+      v.status=v.notServed===0?"full":v.served>0?"partial":"none";
+      best.free=ae;ts+=v.served;tns+=v.notServed;
+      for(let hour = Math.floor(st); hour < ae; hour++){
+        const duration = Math.min(ae, hour + 1) - Math.max(st, hour);
+        hourly[hour % 24] += duration * best.pw;
+      }
+    }else{v.notServed=v.ce;tns+=v.ce;}
+  });
+  const byIdx=[...sorted].sort((a,b)=>a.i-b.i);
+  const rank={};sorted.forEach((v,r)=>rank[v.i]=r+1);
+  const tot=ts+tns;
+  // Fleet Readiness Index
+  const fri=Array(24).fill(0).map((_,h)=>{
+    const charging=sorted.filter(v => v.startH != null && v.endH > v.startH &&
+      ((v.startH < h + 1 && v.endH > h) ||
+       (v.startH < h + 25 && v.endH > h + 24))).length;
+    return Math.round((S.bookings.length-charging)/Math.max(1,S.bookings.length)*100);
+  });
+  return{items:byIdx,rank,hourly,fri,
+    served:Math.round(ts*10)/10,notServed:Math.round(tns*10)/10,
+    eff:tot>0?Math.round(ts/tot*100):0,
+    cost:Math.round(ts*S.tariff*100)/100,
+    peakH:hourly.indexOf(Math.max(...hourly))};
+}
+
+function calcFinance(){
+  const A=S.analysis;
+  const totalCars=Math.max(1,S.evFleet.reduce((a,v)=>a+v.count,0));
+  const carCost=S.evFleet.reduce((a,v)=>a+v.price*v.count,0);
+  const mixCost=S.chargerMix.reduce((a,m)=>{const ch = DEFAULTS.CHARGERS.find(c => c.id === m.chId);
+    const price = S.chargerPrices[m.chId];
+    return a + (ch ? ((price?.unit ?? ch.cu) + (price?.inst ?? ch.ci)) * m.count : 0);},0);
+  const totalInvest=carCost+mixCost;
+  const avgDailyKm=A?A.daily_km.median:170;
+  const avgFuelPerKm=A?A.avgFuelPerKm:0.069;
+  const dailyEvCost=avgDailyKm*0.18*S.tariff*totalCars;
+  const monthlyEnergy=Math.round(dailyEvCost*30);
+  const monthlyFuel=Math.round(avgDailyKm*avgFuelPerKm*30*totalCars);
+  const monthlyRev=Math.round(totalCars*S.dailyRate*0.8*30);
+  const monthlyProfit=monthlyRev-monthlyEnergy;
+  const roiM=totalInvest>0&&monthlyProfit>0?Math.ceil(totalInvest/monthlyProfit):999;
+  // Break-even fuel price
+  const breakEvenFuelPrice=Math.round((avgDailyKm*0.18*S.tariff)/(avgDailyKm/13)*100)/100;
+  // Phased conversion (sort EV fleet by daily km descending = most beneficial first)
+  const phases=S.evFleet.map(v=>({
+    name:v.name,count:v.count,
+    monthSaving:Math.round((avgDailyKm*avgFuelPerKm-avgDailyKm*0.18*S.tariff)*30*v.count),
+    invest:v.price*v.count,
+  })).sort((a,b)=>b.monthSaving-a.monthSaving);
+  const scenarios=[70,80,90].map(occ=>{
+    const rev=Math.round(totalCars*S.dailyRate*(occ/100)*30);
+    const prof=rev-monthlyEnergy;
+    const roi=totalInvest>0&&prof>0?Math.ceil(totalInvest/prof):999;
+    return{occ,rev,prof,roi};
+  });
+  return{totalInvest,carCost,mixCost,monthlyEnergy,monthlyFuel,
+    annualSaving:Math.round((monthlyFuel-monthlyEnergy)*12),
+    monthlyRev,monthlyProfit,roiM,roiY:(roiM/12).toFixed(1),
+    breakEvenFuelPrice,phases,scenarios};
+}
+
+// ═══════════════════════════════════════════════════
+//  UI HELPERS
+// ═══════════════════════════════════════════════════
+function hBars(data){
+  const mx=Math.max(...data,1);
+  let bars="",lbs="";
+  ["12م","","","3","","","6","","","9","","","12ن","","","3","","","6","","","9","",""].forEach((l,h)=>{
+    const p=data[h]/mx*100;const c=p>80?"#EF4444":p>50?"#F59E0B":"#10B981";
+    bars+=`<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:1px">${p>55?`<div style="font-size:7px;color:${c}">${Math.round(data[h])}</div>`:""}<div style="width:100%;height:${Math.max(2,p*.7)}px;background:${c};border-radius:2px 2px 0 0"></div></div>`;
+    lbs+=`<div style="flex:1;text-align:center;font-size:7px;color:#2A4464">${l}</div>`;
+  });
+  return `<div style="display:flex;align-items:flex-end;gap:2px;height:70px">${bars}</div><div style="display:flex;gap:2px;padding-top:3px;border-top:1px solid var(--bdr)">${lbs}</div>`;
+}
+
+function effBar(e,h=7){const c=effC(e);return`<div style="height:${h}px;border-radius:3px;background:var(--bdr2);overflow:hidden"><div style="height:100%;width:${e}%;background:${c};border-radius:3px;transition:width .6s"></div></div><div style="font-size:11px;font-weight:700;color:${c};margin-top:3px">${e}%</div>`;}
+
+function socBar(s){const c=s<25?"#EF4444":s<50?"#F59E0B":"#10B981";return`<div style="display:flex;align-items:center;gap:5px"><div style="width:50px;height:5px;border-radius:2px;background:#1A3050;overflow:hidden"><div style="height:100%;width:${s}%;background:${c}"></div></div><span style="color:${c};font-weight:700;font-size:11px">${s}%</span></div>`;}
+
+function stBadge(s){if(s==="full")return`<span class="badge bg">✓ مكتمل</span>`;if(s==="partial")return`<span class="badge by">⚡ جزئي</span>`;return`<span class="badge br">✗ غير مكتمل</span>`;}
+
+function confBar(n){
+  const lv=n<20?{lbl:"ضعيف",pct:20,c:"#EF4444",txt:"يُنصح بـ 50+ عقد"}:
+            n<50?{lbl:"مقبول",pct:45,c:"#F59E0B",txt:"نتائج معقولة"}:
+            n<100?{lbl:"جيد",pct:75,c:"#10B981",txt:"تحليل موثوق"}:
+                  {lbl:"ممتاز",pct:100,c:"#10B981",txt:"عينة أكبر"};
+  return `<div style="padding:10px 14px;background:rgba(10,20,36,.7);border:1px solid ${lv.c}28;border-radius:9px">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px">
+      <div style="display:flex;align-items:center;gap:7px">
+        <span style="font-size:18px;font-weight:800;color:${lv.c}">${n}</span>
+        <span style="font-size:11px;color:#94A3B8">عقد</span>
+        <span class="badge" style="background:${lv.c}18;color:${lv.c};border:1px solid ${lv.c}33">${lv.lbl}</span>
+      </div>
+      <span style="font-size:10px;color:${lv.c}">${lv.txt}</span>
+    </div>
+    <div class="conf-bar"><div style="height:100%;width:${lv.pct}%;background:${lv.c};border-radius:4px"></div></div>
+    <div style="display:flex;justify-content:space-between;margin-top:3px;font-size:9px;color:#2A4464"><span>0</span><span>20</span><span>50</span><span>100</span><span>100+</span></div>
+  </div>`;
+}
+
+function kpiSm(l,v,sub,c){
+  return `<div class="sm" style="border-color:${c}22;text-align:center">
+    <div style="font-size:15px;font-weight:800;color:${c}">${v}</div>
+    <div style="font-size:10px;color:var(--mt);margin-top:2px">${l}</div>
+    ${sub?`<div style="font-size:10px;color:#2A4464;margin-top:1px">${sub}</div>`:""}
+  </div>`;
+}
+
+function fRow(l,v,c,bold){return`<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--bdr)"><span style="font-size:12px;color:var(--mt)">${l}</span><span style="font-size:12px;font-weight:${bold?"800":"600"};color:${c}">${v}</span></div>`;}
+
+function stepBar(){
+  const steps=[{id:"contracts",l:"① العقود"},{id:"evfleet",l:"② الأسطول"},{id:"infra",l:"③ الشواحن"},{id:"schedule",l:"④ الجدولة"},{id:"finance",l:"⑤ المالية"},{id:"predict",l:"⑥ التنبؤ 🤖"}];
+  return steps.map(st=>`<button class="tab-btn${S.phase===st.id?" active":""}" onclick="goPhase('${st.id}')" style="font-size:11px;padding:7px 11px">${st.l}</button>`).join("");
+}
+function goPhase(p){S.phase=p;render();}
+
+// ═══════════════════════════════════════════════════
+//  SCIENTIFIC MODE PANEL
+// ═══════════════════════════════════════════════════
+function sciPanel(){
+  if(!S.sciMode) return "";
+  const A=S.analysis;
+  return `<div class="sci-box" style="margin-bottom:16px">
+    <div style="font-size:12px;font-weight:700;color:var(--pur);margin-bottom:8px">🔬 طريقة الحساب</div>
+    <div style="font-size:11px;color:#94A3B8;line-height:1.8">
+      المسافة اليومية = الفرق بين قراءتي العداد ÷ مدة الإيجار.
+      تُقدّر طاقة الشحن اليومية من نسبة تلك المسافة إلى مدى السيارة وتُحدّ بسعة البطارية.
+      تقدّر محاكاة الشحن نسبة الطاقة الملبّاة بإعادة أخذ عينات من عقود الإدخال.
+    </div>
+    ${A?`<div style="margin-top:10px;font-size:11px;color:#475569">
+      إحصاءات بياناتك الحالية: متوسط الكيلومترات اليومية = <strong style="color:var(--b2)">${A.daily_km.mean} كم</strong> |
+      وسيط CE اليومي = <strong style="color:var(--b2)">${A.ce.median} kWh</strong> |
+      نافذة الشحن المتاحة = <strong style="color:var(--b2)">${A.charge_window} ساعة</strong>
+    </div>`:""}
+  </div>`;
+}
+
+// ═══════════════════════════════════════════════════
+//  PHASE 1 — CONTRACTS
+// ═══════════════════════════════════════════════════
+function renderContracts(){
+  const n=S.contracts.length;
+  const A=S.analysis;
+
+  let rows="";
+  S.contracts.slice(0,50).forEach((c,i)=>{
+    const spec=DEFAULTS.CAR_MAP[c.car_petrol]||{ev:"—",bs:68,ke:350};
+    const ku       = c.kd>c.kp ? c.kd-c.kp : 0;
+    const dailyKm  = c.days>0 ? Math.round(ku/c.days) : 0;
+    // CE يومي — من الكيلومترات اليومية لا إجمالي العقد
+    const ce       = dailyKm>0 ? calcCE(spec.bs, spec.ke, dailyKm) : 0;
+    const autoEV=DEFAULTS.CAR_MAP[c.car_petrol];
+    rows+=`<tr>
+      <td style="color:#475569;font-size:11px">${c.id}</td>
+      <td>
+        <select data-ci="${i}" data-field="car_petrol" class="ctEdit" style="font-size:11px;min-width:130px">
+          <option value="">اختر...</option>
+          ${Object.keys(DEFAULTS.CAR_MAP).map(k=>`<option value="${k}"${c.car_petrol===k?" selected":""}>${k}</option>`).join("")}
+          <option value="__other__"${!DEFAULTS.CAR_MAP[c.car_petrol]?" selected":""}>أخرى</option>
+        </select>
+      </td>
+      <td style="font-size:11px;color:${autoEV?"#10B981":"#F59E0B"}">${autoEV?autoEV.ev:"أدخل يدوياً"}</td>
+      <td style="color:#38BDF8;font-weight:600;font-size:11px">${autoEV?autoEV.bs+" kWh":"—"}</td>
+      <td><input type="number" value="${c.kp||""}" min="0" data-ci="${i}" data-field="kp" class="ctEdit" style="width:75px" placeholder="Kp"/></td>
+      <td><input type="number" value="${c.kd||""}" min="0" data-ci="${i}" data-field="kd" class="ctEdit" style="width:75px" placeholder="Kd"/></td>
+      <td style="color:#F0F9FF;font-weight:600;font-size:12px">${ku>0?ku.toLocaleString("ar-SA")+" كم":"—"}</td>
+      <td style="color:#94A3B8;font-size:11px">${dailyKm>0?dailyKm+" كم/يوم":"—"}</td>
+      <td><input type="date" value="${escapeHtml(c.start_date)}" data-ci="${i}" data-field="start_date" class="ctEdit" style="font-size:11px"/></td>
+      <td><input type="date" value="${escapeHtml(c.end_date)}" data-ci="${i}" data-field="end_date" class="ctEdit" style="font-size:11px"/></td>
+      <td style="color:#38BDF8;font-weight:700;font-size:12px">${c.days>0?c.days+" يوم":"—"}</td>
+      <td><input type="time" value="${c.pickup_h!=null?htos(c.pickup_h):""}" data-ci="${i}" data-field="pickup_h" class="ctTime" style="width:80px;font-size:11px"/></td>
+      <td><input type="time" value="${c.dropoff_h!=null?htos(c.dropoff_h):""}" data-ci="${i}" data-field="dropoff_h" class="ctTime" style="width:80px;font-size:11px"/></td>
+      <td style="color:#F59E0B;font-size:11px;font-weight:600">${ce>0?ce+" kWh":"—"}</td>
+      <td><button data-deli="${i}" class="ctDel" style="padding:3px 7px;border-radius:5px;background:rgba(239,68,68,.1);color:#EF4444;border:1px solid rgba(239,68,68,.2);font-size:10px">✕</button></td>
+    </tr>`;
+  });
+
+  let resHtml="";
+  if(A){
+    const heat = getHeatFactor();
+    resHtml=`<div class="panel" style="border-color:rgba(16,185,129,.3);margin-bottom:14px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+        <div style="font-size:13px;font-weight:700;color:#10B981">📊 نتائج تحليل العقود</div>
+        <div class="heat-badge">🌡️ ${S.customTemp!=null?S.customTemp+"°م":S.city} — معامل ${heat.f}x — فقدان ${heat.loss}%</div>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:12px">
+        ${kpiSm("متوسط الكيلومترات اليومية",A.daily_km.mean+" كم","وسيط: "+A.daily_km.median+" كم","#38BDF8")}
+        ${kpiSm("متوسط CE اليومي",A.ce.mean+" kWh","طاقة شحن كل ليلة/سيارة","#10B981")}
+        ${kpiSm("نافذة الشحن المتاحة",A.charge_window+" ساعة","متوسط الفترة المتاحة","#F59E0B")}
+        ${kpiSm("ذروة الطلب الموسمي",A.peakMonth,"الطلب أعلى بـ "+A.peakRatio+"%","#A78BFA")}
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:12px">
+        <div class="sm">
+          <div style="font-size:10px;color:var(--mt);margin-bottom:5px">توزيع الكيلومترات اليومية (من عقودك)</div>
+          <div style="font-size:11px;color:#2A4464;line-height:1.8">
+            P25: ${A.daily_km.p25} كم | P50: ${A.daily_km.median} كم<br/>
+            P75: ${A.daily_km.p75} كم | P95: ${A.daily_km.p95} كم
+          </div>
+        </div>
+        <div class="sm" style="border-color:rgba(249,115,22,.2)">
+          <div style="font-size:10px;color:var(--mt);margin-bottom:5px">🌡️ معامل الحرارة السعودية — ${S.city}</div>
+          <div style="font-size:13px;font-weight:700;color:#F97316">${heat.f}x</div>
+          <div style="font-size:10px;color:#2A4464;margin-top:3px">فقدان ${heat.loss}% من المدى (T=${S.customTemp!=null?S.customTemp:CITY_TEMPS[S.city]||40}°م)</div>
+          <div style="font-size:10px;color:#2A4464">f = 1 + ((T−25)/10 × 0.06)</div>
+        </div>
+        <div class="sm" style="border-color:rgba(16,185,129,.3)">
+          <div style="font-size:10px;color:var(--mt);margin-bottom:5px">⭐ توصية سعة البطارية</div>
+          <div style="font-size:20px;font-weight:800;color:#10B981">${A.recBat_p75}–${A.recBat_p95} kWh</div>
+          <div style="font-size:10px;color:#2A4464;margin-top:2px">P75 → P95 مع معامل الحرارة</div>
+        </div>
+      </div>
+      <div style="padding:8px 12px;background:rgba(14,165,233,.05);border-radius:7px;font-size:11px;color:#64748B">
+        ⛽ وفر الوقود لكل سيارة/شهر: <strong style="color:#EF4444">${sar(Math.round(A.daily_km.median*A.avgFuelPerKm*30))}</strong>
+        → بالكهرباء: <strong style="color:#10B981">${sar(Math.round(A.daily_km.median*0.18*S.tariff*30))}</strong>
+        | <strong style="color:#10B981">وفر: ${sar(Math.round((A.daily_km.median*A.avgFuelPerKm - A.daily_km.median*0.18*S.tariff)*30))}/شهر</strong>
+      </div>
+    </div>`;
+  }
+
+  const el=document.createElement("div");
+  el.className="fade";
+  el.innerHTML=`
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:16px;flex-wrap:wrap;gap:10px">
+      <div>
+        <div style="font-size:20px;font-weight:800;color:#F0F9FF">عقود الإيجار السابقة 📋</div>
+        <div style="font-size:11px;color:var(--mt);margin-top:3px">
+          أدخل Kp (كم الاستلام) و Kd (كم التسليم) — النموذج يحسب Ku وCE تلقائياً للتقدير اليومي
+        </div>
+      </div>
+      <div style="display:flex;gap:7px;flex-wrap:wrap">
+        <button class="btn-g" style="color:#F59E0B;border-color:rgba(245,158,11,.3)" id="btnTmpl">⬇️ نموذج CSV</button>
+        <button class="btn-g" id="btnAddCt">➕ إضافة عقد</button>
+        <button class="btn-g" id="btnDemo">🔄 بيانات تجريبية</button>
+      </div>
+    </div>
+
+    <!-- City & Tariff -->
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:14px">
+      <div class="sm" style="grid-column:span 1">
+        <div style="font-size:11px;color:var(--mt);margin-bottom:5px">🏙️ المدينة</div>
+        <select id="citySelect">
+          ${Object.keys(CITY_TEMPS).map(c=>`<option value="${c}"${S.city===c?" selected":""}>${c}</option>`).join("")}
+          <option value="__custom__"${S.customTemp!=null?" selected":""}>📍 مدينة أخرى / إدخال يدوي</option>
+        </select>
+        ${(()=>{
+          const hf=getHeatFactor();
+          const t=S.customTemp!=null?S.customTemp:(CITY_TEMPS[S.city]||40);
+          return `<div style="display:flex;align-items:center;gap:8px;margin-top:8px">
+            <div style="flex:1">
+              <div style="font-size:10px;color:var(--mt);margin-bottom:3px">🌡️ درجة الحرارة (°م صيفاً)</div>
+              <input type="number" id="tempInp" min="15" max="60" step="1" value="${t}"
+                style="font-size:13px;font-weight:700;color:#F97316"/>
+            </div>
+            <div style="text-align:center;padding:6px 10px;background:rgba(249,115,22,.1);border:1px solid rgba(249,115,22,.25);border-radius:7px">
+              <div style="font-size:15px;font-weight:800;color:#F97316">${hf.f}x</div>
+              <div style="font-size:9px;color:#2A4464">فقدان ${hf.loss}%</div>
+            </div>
+          </div>
+          <div style="margin-top:6px;padding:6px 8px;background:rgba(14,165,233,.04);border-radius:5px;font-size:10px;color:#475569">
+            المعادلة: f = 1 + ((T−25) ÷ 10 × 0.06)<br/>
+            <span style="color:var(--mt)">المرجع: SAE J2293 / NREL Li-ion thermal studies</span>
+          </div>`;
+        })()}
+      </div>
+      <div class="sm">
+        <div style="font-size:11px;color:var(--mt);margin-bottom:5px">⚡ سعر الكيلوواط (ر.س)</div>
+        <div style="display:flex;align-items:center;gap:8px">
+          <input type="range" id="tariffSlider" min="0.10" max="0.50" step="0.01" value="${S.tariff}"/>
+          <span id="tariffVal" style="font-weight:800;color:#10B981;min-width:38px">${S.tariff.toFixed(2)}</span>
+        </div>
+        <div style="font-size:10px;color:#2A4464;margin-top:3px">السعودية الرسمي: 0.18 ر.س</div>
+      </div>
+      <div class="sm">
+        <div style="font-size:11px;color:var(--mt);margin-bottom:5px">💰 سعر الإيجار اليومي (ر.س)</div>
+        <input type="number" id="rateInp" value="${S.dailyRate}" min="50" step="25"/>
+      </div>
+    </div>
+
+    <!-- Upload -->
+    <div id="dropzone" style="border:2px dashed var(--bdr);border-radius:12px;padding:18px;text-align:center;margin-bottom:14px;transition:all .2s;background:rgba(10,30,52,.4);cursor:pointer">
+      <div style="font-size:24px;margin-bottom:4px">📂</div>
+      <div style="font-size:13px;font-weight:700;color:#F0F9FF;margin-bottom:3px">اسحب ملف CSV أو انقر للاختيار</div>
+      <div style="font-size:10px;color:var(--mt);margin-bottom:8px">الأعمدة: اسم_السيارة, Kp, Kd, تاريخ_البداية, تاريخ_النهاية, وقت_الاستلام, وقت_التسليم, حجم_التانك, درجة_الوقود, سعر_اليوم</div>
+      <input id="csvFile" type="file" accept=".csv" style="display:none"/>
+      <div style="display:inline-flex;align-items:center;gap:5px;padding:6px 14px;border-radius:7px;background:rgba(14,165,233,.12);color:#38BDF8;border:1px solid rgba(14,165,233,.25);font-size:12px;font-weight:700">📋 اختر ملف</div>
+    </div>
+
+    <!-- Confidence -->
+    <div style="margin-bottom:14px">${confBar(n)}</div>
+
+    <!-- Table -->
+    <div class="panel" style="overflow-x:auto;margin-bottom:12px">
+      <table>
+        <thead><tr>
+          <th>#</th><th>السيارة البنزين</th><th>المقابل الكهربائي</th><th>البطارية</th>
+          <th>Kp (كم الاستلام)</th><th>Kd (كم التسليم)</th><th>Ku المحسوب</th><th>كم/يوم</th>
+          <th>تاريخ البداية</th><th>تاريخ النهاية</th><th>الأيام</th>
+          <th>وقت الاستلام</th><th>وقت التسليم</th><th>CE يومي (kWh/ليلة)</th><th></th>
+        </tr></thead>
+        <tbody>${rows||`<tr><td colspan="15" style="text-align:center;color:var(--mt);padding:28px">لا توجد عقود — اضغط "بيانات تجريبية" أو أضف يدوياً</td></tr>`}</tbody>
+      </table>
+      ${n>50?`<div style="text-align:center;padding:6px;color:var(--mt);font-size:11px">يُعرض أول 50 عقد — جميع العقود (${n}) مُحلَّلة</div>`:""}
+    </div>
+
+    ${sciPanel()}
+    ${resHtml}
+
+    <div style="display:flex;gap:10px;justify-content:flex-end">
+      ${!A?`<button class="btn-upd" id="btnAnalyze">🔬 تحليل العقود الآن</button>`:""}
+      ${A?`<button class="btn-p" id="btnToFleet">حدد أسطولك الكهربائي ←</button>`:""}
+    </div>`;
+  return el;
+}
+
+// ═══════════════════════════════════════════════════
+//  PHASE 2 — EV FLEET
+// ═══════════════════════════════════════════════════
+function renderEVFleet(){
+  const A=S.analysis;
+  const recBat=A?A.recBat_p75:60;
+  const total=S.evFleet.reduce((a,v)=>a+v.count,0);
+  const totalCost=S.evFleet.reduce((a,v)=>a+v.price*v.count,0);
+
+  // Phased conversion ranking
+  const ranked=[...S.evFleet].sort((a,b)=>{
+    const dkm=A?A.daily_km.median:170;
+    const saveA=dkm*0.069*30*a.count, saveB=dkm*0.069*30*b.count;
+    return saveB-saveA;
+  });
+
+  let rows="";
+  S.evFleet.forEach((v,i)=>{
+    const fit=v.bs>=recBat;
+    const rank=ranked.findIndex(r=>r.id===v.id)+1;
+    rows+=`<tr>
+      <td style="font-weight:800;color:${rank<=2?"#10B981":"#64748B"};font-size:13px">${rank<=2?"⭐":""}${rank}</td>
+      <td><input type="text" value="${escapeHtml(v.name)}" data-ei="${i}" data-field="name" class="evEdit" style="min-width:130px"/></td>
+      <td>
+        <div style="display:flex;align-items:center;gap:5px">
+          <input type="number" value="${v.bs}" min="20" max="200" data-ei="${i}" data-field="bs" class="evEdit" style="width:60px"/>
+          <span class="badge ${fit?"bg":"by"}" style="font-size:10px">${fit?"✓":"! أقل"}</span>
+        </div>
+      </td>
+      <td style="color:#94A3B8;font-size:11px">${v.ke} كم</td>
+      <td>
+        <div style="display:flex;align-items:center;gap:4px">
+          <input type="number" value="${v.price}" min="50000" step="1000" data-ei="${i}" data-field="price" class="evEdit" style="width:85px"/>
+          <span style="font-size:10px;color:#475569">ر.س</span>
+        </div>
+      </td>
+      <td>
+        <div style="display:flex;align-items:center;gap:5px">
+          <button data-evi="${i}" data-delta="-1" class="evCnt" style="width:24px;height:24px;border-radius:5px;background:rgba(100,116,139,.15);color:#94A3B8;font-size:13px">−</button>
+          <span style="font-weight:800;color:#F0F9FF;min-width:20px;text-align:center">${v.count}</span>
+          <button data-evi="${i}" data-delta="1" class="evCnt" style="width:24px;height:24px;border-radius:5px;background:rgba(16,185,129,.12);color:#10B981;font-size:13px">+</button>
+        </div>
+      </td>
+      <td style="color:#F59E0B;font-size:12px;font-weight:600">${sar(v.price*v.count)}</td>
+      <td><button data-evi="${i}" class="evDel" style="padding:3px 7px;border-radius:5px;background:rgba(239,68,68,.1);color:#EF4444;border:1px solid rgba(239,68,68,.2);font-size:10px">✕</button></td>
+    </tr>`;
+  });
+
+  const el=document.createElement("div");
+  el.className="fade";
+  el.innerHTML=`
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:16px;flex-wrap:wrap;gap:10px">
+      <div>
+        <div style="font-size:20px;font-weight:800;color:#F0F9FF">أسطولك الكهربائي الجديد 🚗⚡</div>
+        <div style="font-size:11px;color:var(--mt);margin-top:3px">مرتّب حسب الأجدى اقتصادياً للتحويل أولاً</div>
+      </div>
+      <div style="display:flex;gap:7px;flex-wrap:wrap">
+        <button class="btn-g" id="btnAddEV">➕ إضافة طراز</button>
+        <button class="btn-g" id="btnAutoEV">⚡ استيراد من العقود</button>
+      </div>
+    </div>
+
+    ${A?`<div style="padding:11px 14px;background:rgba(16,185,129,.06);border:1px solid rgba(16,185,129,.2);border-radius:9px;margin-bottom:14px;font-size:12px;color:#94A3B8">
+      ⭐ <strong style="color:#10B981">تقدير سعة البطارية</strong>
+      البطارية الموصى بها <strong style="color:#10B981">${A.recBat_p75}–${A.recBat_p95} kWh</strong>
+      (P75→P95 مع معامل حرارة ${getHeatFactor().f}x لـ ${S.city})
+      · متوسط CE = <strong style="color:#38BDF8">${A.ce.median} kWh/سيارة</strong>
+    </div>`:""}
+
+    <!-- Car mapping reference -->
+    <div class="panel" style="margin-bottom:14px;overflow-x:auto">
+      <div style="font-size:11px;font-weight:700;color:var(--b2);margin-bottom:10px">📋 أمثلة لمقارنة طرازات المركبات — ${Object.keys(DEFAULTS.CAR_MAP).length} طراز</div>
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px">
+        ${Object.entries(DEFAULTS.CAR_MAP).map(([p,e])=>`
+          <div style="padding:7px 10px;background:var(--bg3);border-radius:6px;border:1px solid var(--bdr)">
+            <div style="font-size:10px;color:var(--mt)">${p}</div>
+            <div style="font-size:11px;font-weight:700;color:#38BDF8">→ ${e.ev}</div>
+            <div style="font-size:10px;color:#2A4464">${e.bs} kWh · ${e.ke} كم</div>
+          </div>`).join("")}
+      </div>
+    </div>
+
+    <div class="panel" style="overflow-x:auto;margin-bottom:14px">
+      <table>
+        <thead><tr>
+          <th>الأولوية</th><th>الطراز</th><th>البطارية</th><th>المدى</th>
+          <th>السعر (ر.س)</th><th>العدد</th><th>الإجمالي</th><th></th>
+        </tr></thead>
+        <tbody>${rows||`<tr><td colspan="8" style="text-align:center;color:var(--mt);padding:28px">اضغط "استيراد من العقود" أو "إضافة طراز"</td></tr>`}</tbody>
+      </table>
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px">
+      ${kpiSm("إجمالي السيارات",total+" سيارة","","#38BDF8")}
+      ${kpiSm("تكلفة الأسطول",sar(totalCost),"","#F59E0B")}
+      ${kpiSm("متوسط البطارية",total?Math.round(S.evFleet.reduce((a,v)=>a+v.bs*v.count,0)/total)+" kWh":"—","",A&&total&&(S.evFleet.reduce((a,v)=>a+v.bs*v.count,0)/total)>=A.recBat_p75?"#10B981":"#F59E0B")}
+    </div>
+
+    ${sciPanel()}
+
+    <div style="display:flex;justify-content:space-between">
+      <button class="btn-g" id="btnBackCt">← رجوع</button>
+      <button class="btn-p" id="btnToInfra" ${!S.evFleet.length?"disabled":""}>تحليل البنية التحتية ←</button>
+    </div>`;
+  return el;
+}
+
+// ═══════════════════════════════════════════════════
+//  PHASE 3 — INFRA
+// ═══════════════════════════════════════════════════
+function renderInfra(){
+  const ia=S.infraResult||analyzeInfra();
+  if(!ia){const el=document.createElement("div");el.innerHTML=`<div style="text-align:center;padding:60px;color:var(--mt)">ارجع وحدد الأسطول أولاً</div>`;return el;}
+
+  let cards="";
+  ia.forEach((a,idx)=>{
+    // Bootstrap results already in a.mc from analyzeInfra()
+    cards+=`<div class="panel ${idx===0?"winner":""}" style="position:relative">
+      ${idx===0?`<div style="position:absolute;top:-10px;right:14px;background:#10B981;color:#fff;font-size:10px;font-weight:800;padding:2px 10px;border-radius:20px">⭐ الأفضل لأسطولك</div>`:""}
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px">
+        <div>
+          <div style="font-size:14px;font-weight:800;color:#F0F9FF">${a.lbl}</div>
+          <div style="font-size:10px;color:var(--mt)">${a.std}</div>
+        </div>
+        <div style="font-size:18px;font-weight:800;color:${idx===0?"#10B981":"#38BDF8"}">${a.score}/100</div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-bottom:8px">
+        ${kpiSm("العدد الأمثل",a.optN+" شاحن","","#38BDF8")}
+        ${kpiSm("كفاءة التغطية",a.eff+"%","",effC(a.eff))}
+        ${kpiSm("تكلفة الشاحن",sar(a.priceUnit),"+ تركيب "+sar(a.priceInst),"#F59E0B")}
+        ${kpiSm("إجمالي التركيب",sar(a.infraCost),"","#F59E0B")}
+        ${kpiSm("استرداد",a.roi<200?a.roi+" شهر":"طويل","",a.roi<24?"#10B981":a.roi<60?"#F59E0B":"#EF4444")}
+        ${kpiSm("شحن سيارة واحدة",a.chTime+" ساعة","","#94A3B8")}
+      </div>
+      <div style="padding:8px 10px;background:rgba(56,189,248,.05);border-radius:6px;margin-bottom:8px;font-size:10px;color:#475569;line-height:1.9">
+        🔢 <strong style="color:var(--b2)">كيف حُسب العدد؟</strong><br/>
+        وقت شحن سيارة واحدة: <strong style="color:var(--b2)">${a.chTime} ساعة</strong>
+          (${a.avgRCE} kWh ÷ ${a.pw} kW)<br/>
+        نافذة الشحن المتاحة: <strong style="color:var(--b2)">${a.chargeWin} ساعة</strong>
+          → كل شاحن يخدم ${a.carsPerCharger} سيارة/ليلة<br/>
+        الحد الأدنى الرياضي: ceil(${S.evFleet.reduce((a,v)=>a+v.count,0)} ÷ ${a.carsPerCharger}) =
+          <strong style="color:var(--b2)">${a.nMin} شاحن</strong><br/>
+        ${a.mc
+          ? `Bootstrap (500 سيناريو من عقودك): الأمثل =
+            <strong style="color:#10B981;font-size:12px">${a.optN} شاحن</strong>
+            يحقق P10 = ${a.mc.p10}% ≥ 85%`
+          : `العدد الأمثل = <strong style="color:#10B981;font-size:12px">${a.optN} شاحن</strong>
+            (أضف عقوداً للـ Bootstrap)`
+        }
+      </div>
+      ${a.mc ? `<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-bottom:8px">
+        <div style="padding:6px;background:rgba(239,68,68,.08);border:1px solid rgba(239,68,68,.2);border-radius:6px;text-align:center">
+          <div style="font-size:15px;font-weight:800;color:#EF4444">${a.mc.p10}%</div>
+          <div style="font-size:9px;color:#475569">أسوأ 10% ليلة</div>
+        </div>
+        <div style="padding:6px;background:rgba(56,189,248,.08);border:1px solid rgba(56,189,248,.2);border-radius:6px;text-align:center">
+          <div style="font-size:15px;font-weight:800;color:#38BDF8">${a.mc.p50}%</div>
+          <div style="font-size:9px;color:#475569">وسيط الليالي</div>
+        </div>
+        <div style="padding:6px;background:rgba(16,185,129,.08);border:1px solid rgba(16,185,129,.2);border-radius:6px;text-align:center">
+          <div style="font-size:15px;font-weight:800;color:#10B981">${a.mc.p90}%</div>
+          <div style="font-size:9px;color:#475569">أفضل 10% ليلة</div>
+        </div>
+      </div>
+      <div style="font-size:10px;color:#475569;margin-bottom:6px">
+        طاقة غير مُخدَّمة متوسطاً: <strong style="color:#F59E0B">${a.mc.avgNotServed} kWh/ليلة</strong>
+        | ${a.mc.pctNightsAbove85}% من الليالي كفاءتها ≥ 85%
+      </div>` : ''}
+      ${a.mc&&S.sciMode?`<div class="sci-box" style="margin-bottom:8px;padding:8px 10px">
+        <div style="font-size:10px;color:var(--pur);font-weight:700;margin-bottom:4px">🔬 Bootstrap Simulation (500 سيناريو من عقودك)</div>
+        <div style="font-size:11px;color:#64748B;line-height:1.8">
+          P10 (أسوأ 10%): <strong style="color:#EF4444">${a.mc.p10}%</strong> |
+          P50 (الوسيط): <strong style="color:var(--pur)">${a.mc.p50}%</strong> |
+          P90 (أفضل 10%): <strong style="color:#10B981">${a.mc.p90}%</strong><br/>
+          طاقة غير مُخدَّمة متوسطاً: <strong style="color:#F59E0B">${a.mc.avgNotServed} kWh</strong>/ليلة<br/>
+          الليالي ≥ 85% كفاءة: <strong style="color:var(--pur)">${a.mc.pctNightsAbove85}%</strong> من السيناريوهات
+        </div>
+      </div>`:""}
+      ${effBar(a.eff)}
+    </div>`;
+  });
+
+  // Mix builder
+  let mixRows="";
+  S.chargerMix.forEach((m,i)=>{
+    const ch=DEFAULTS.CHARGERS.find(c=>c.id===m.chId);
+    const pu=ch?(S.chargerPrices[ch.id]?.unit||ch.cu):0;
+    const pi=ch?(S.chargerPrices[ch.id]?.inst||ch.ci):0;
+    mixRows+=`<tr>
+      <td><select data-mi="${i}" class="mixSel" style="font-size:11px">${DEFAULTS.CHARGERS.map(c=>`<option value="${c.id}"${m.chId===c.id?" selected":""}>${c.lbl}</option>`).join("")}</select></td>
+      <td><div style="display:flex;align-items:center;gap:4px">
+        <button data-mi="${i}" data-delta="-1" class="mixCnt" style="width:22px;height:22px;border-radius:4px;background:rgba(100,116,139,.15);color:#94A3B8;font-size:12px">−</button>
+        <span style="font-weight:800;color:#F0F9FF;min-width:18px;text-align:center">${m.count}</span>
+        <button data-mi="${i}" data-delta="1" class="mixCnt" style="width:22px;height:22px;border-radius:4px;background:rgba(16,185,129,.12);color:#10B981;font-size:12px">+</button>
+      </div></td>
+      <td style="font-size:11px;color:#94A3B8">${ch?sar(pu):"—"}</td>
+      <td style="font-size:11px;color:#94A3B8">${ch?sar(pi):"—"}</td>
+      <td style="color:#F59E0B;font-size:11px;font-weight:700">${ch?sar((pu+pi)*m.count):"—"}</td>
+      <td><button data-mi="${i}" class="mixDel" style="padding:3px 7px;border-radius:5px;background:rgba(239,68,68,.1);color:#EF4444;border:1px solid rgba(239,68,68,.2);font-size:10px">✕</button></td>
+    </tr>`;
+  });
+
+
+  const el=document.createElement("div");
+  el.className="fade";
+  el.innerHTML=`
+    <div style="font-size:20px;font-weight:800;color:#F0F9FF;margin-bottom:6px">البنية التحتية للشحن ⚡</div>
+    <div style="font-size:11px;color:var(--mt);margin-bottom:16px">تحليل مبني على CE اليومي (كم/يوم) من عقودك · نافذة الشحن ${S.analysis?.charge_window||12} ساعة · Bootstrap 500 سيناريو</div>
+
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:18px">${cards}</div>
+
+    <!-- Manual price inputs -->
+    <div class="panel" style="margin-bottom:14px;border-color:rgba(245,158,11,.2)">
+      <div style="font-size:12px;font-weight:700;color:var(--yel);margin-bottom:12px">
+        💰 تحديد أسعار الشواحن يدوياً (اختياري)
+        <span style="font-size:10px;font-weight:400;color:var(--mt)"> — اتركها فارغة لاستخدام الأسعار المرجعية</span>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px">
+        ${DEFAULTS.CHARGERS.map(ch=>`
+          <div class="sm">
+            <div style="font-size:11px;font-weight:700;color:#F0F9FF;margin-bottom:8px">${ch.lbl}</div>
+            <div style="font-size:10px;color:var(--mt);margin-bottom:4px">سعر الوحدة (ر.س)</div>
+            <input type="number" min="500" step="500"
+              value="${S.chargerPrices[ch.id]?.unit||""}"
+              placeholder="${ch.cu.toLocaleString()}"
+              data-chid="${ch.id}" data-field="unit" class="priceInp"
+              style="margin-bottom:6px"/>
+            <div style="font-size:10px;color:var(--mt);margin-bottom:4px">تكلفة التركيب (ر.س)</div>
+            <input type="number" min="500" step="500"
+              value="${S.chargerPrices[ch.id]?.inst||""}"
+              placeholder="${ch.ci.toLocaleString()}"
+              data-chid="${ch.id}" data-field="inst" class="priceInp"/>
+            <div style="font-size:9px;color:#334155;margin-top:4px">مرجعي: ${(ch.cu+ch.ci).toLocaleString()} ر.س</div>
+          </div>`).join("")}
+      </div>
+      <div style="margin-top:10px;padding:8px 12px;background:rgba(14,165,233,.04);border-radius:6px;font-size:10px;color:#475569">
+        📌 الأسعار المرجعية مبنية على متوسط السوق السعودي — يُنصح بالحصول على عروض أسعار من موردين معتمدين مثل ABB أو Schneider أو Delta وإدخالها هنا للدقة
+      </div>
+    </div>
+
+    <!-- Logic explanation -->
+    <div class="panel" style="margin-bottom:14px;border-color:rgba(56,189,248,.15)">
+      <div style="font-size:12px;font-weight:700;color:var(--b2);margin-bottom:10px">📐 أساس حساب عدد الشواحن</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+        <div>
+          <div style="font-size:11px;font-weight:700;color:#94A3B8;margin-bottom:6px">القيد الأول: ذروة الطلب المتزامن</div>
+          <div style="font-size:11px;color:#475569;line-height:1.8">
+            من عقودك المُدخَلة: ${S.analysis?.peak2h||"—"} سيارة تُسلَّم في نافذة ساعتين
+            = <strong style="color:var(--b2)">${Math.round((S.analysis?.peakFraction||0)*100)}% من أسطولك</strong><br/>
+            ذروة التسليم عند الساعة: ${S.analysis?.hourCount?S.analysis.hourCount.indexOf(Math.max(...S.analysis.hourCount))+":00":"—"}<br/>
+            → <strong style="color:var(--b2)">${ia[0]?.nForPeak||"—"} شاحن كحد أدنى</strong> لاستيعاب الذروة
+          </div>
+        </div>
+        <div>
+          <div style="font-size:11px;font-weight:700;color:#94A3B8;margin-bottom:6px">القيد الثاني: الإنتاجية الليلية</div>
+          <div style="font-size:11px;color:#475569;line-height:1.8">
+            نافذة الشحن الفعلية: وسيط التسليم 18:00 + وسيط الاستلام 17:00 (اليوم التالي)<br/>
+            من وسيط تسليمك (${S.analysis?.dropoff?.median||"—"}:00) إلى استلامك (${S.analysis?.pickup?.median||"—"}:00)<br/>
+            = <strong style="color:var(--b2)">${ia[0]?.chargeWin||"—"} ساعة متاحة</strong> (محسوبة من عقودك)<br/>
+            كل شاحن يخدم بالتسلسل: <strong style="color:var(--b2)">${ia[0]?.carsPerCharger||"—"} سيارة/ليلة</strong><br/>
+            → عدد الشواحن = إجمالي السيارات ÷ ${ia[0]?.carsPerCharger||"—"}
+          </div>
+        </div>
+      </div>
+      <div style="margin-top:10px;padding:8px 12px;background:rgba(239,68,68,.05);border-radius:6px;font-size:11px;color:#94A3B8">
+        ⚠️ <strong style="color:#EF4444">لماذا شاحن 100 kW واحد لا يكفي؟</strong>
+        شاحن 100 kW يشحن سيارة متوسطة (67 kWh) في ${ia?.find(a=>a.id==="dc100")?.chTime||"0.7"} ساعة.
+        في ليلة واحدة يستطيع خدمة ${ia?.find(a=>a.id==="dc100")?.carsPerCharger||"—"} سيارة بالتسلسل.
+        لكن إذا وصل ${ia[0]?.nForPeak||"—"} سيارة في نفس الوقت، ستنتظر آخر سيارة حتى الصباح.
+        العدد الصحيح = <strong style="color:var(--b2)">${ia?.find(a=>a.id==="dc100")?.optN||"—"} شواحن</strong>.
+      </div>
+    </div>
+
+    <!-- Mix builder -->
+    <div class="panel" style="margin-bottom:14px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+        <div style="font-size:12px;font-weight:700;color:var(--b2)">🎛️ خصص مزيجك من الشواحن</div>
+        <div style="display:flex;gap:7px">
+          <button class="btn-g" id="btnUseBest" style="font-size:11px">⭐ استخدم الأفضل</button>
+          <button class="btn-g" id="btnAddMix" style="font-size:11px">➕ أضف نوع</button>
+        </div>
+      </div>
+      ${S.chargerMix.length?`
+        <div style="overflow-x:auto">
+          <table><thead><tr><th>نوع الشاحن</th><th>العدد</th><th>سعر الوحدة</th><th>التركيب</th><th>الإجمالي</th><th></th></tr></thead>
+          <tbody>${mixRows}</tbody></table>
+        </div>
+        <div style="margin-top:8px;display:flex;justify-content:space-between;font-size:12px">
+          <span style="color:var(--mt)">الإجمالي الكلي:</span>
+          <span style="font-weight:800;color:#F59E0B">${sar(S.chargerMix.reduce((a,m)=>{
+            const ch=DEFAULTS.CHARGERS.find(c=>c.id===m.chId);
+            if(!ch) return a;
+            const pu=S.chargerPrices[ch.id]?.unit||ch.cu;
+            const pi=S.chargerPrices[ch.id]?.inst||ch.ci;
+            return a+(pu+pi)*m.count;
+          },0))}</span>
+        </div>`:
+        `<div style="text-align:center;padding:16px;color:var(--mt);font-size:12px">اضغط "استخدم الأفضل" لبدء</div>`}
+    </div>
+
+    <div style="display:flex;justify-content:space-between">
+      <button class="btn-g" id="btnBackEV">← رجوع</button>
+      <button class="btn-p" id="btnToSched" ${!S.chargerMix.length?"disabled":""}>جدولة الأولوية ←</button>
+    </div>`;
+  return el;
+}
+
+// ═══════════════════════════════════════════════════
+//  PHASE 4 — SCHEDULE
+// ═══════════════════════════════════════════════════
+function renderSchedule(){
+  const R=S.schedResult;
+  let carOpts="";
+  S.evFleet.forEach(v=>{for(let j=0;j<v.count;j++)carOpts+=`<option value="${v.id}">${escapeHtml(v.name)} #${j+1}</option>`;});
+  if(!carOpts) carOpts=`<option value="1">سيارة 1</option>`;
+
+  let rows="";
+  S.bookings.forEach((b,i)=>{
+    const ri=R?.items[i];
+    const pri=R?.rank[i];
+    const priC=pri<=3?"#EF4444":pri&&pri<=Math.ceil(S.bookings.length/3)?"#F59E0B":"#10B981";
+    const cOpts=S.evFleet.flatMap(v=>Array.from({length:v.count},(_,j)=>`<option value="${v.id}"${b.evId===v.id?" selected":""}>${escapeHtml(v.name)} #${j+1}</option>`)).join("");
+    rows+=`<tr>
+      ${R?`<td style="font-weight:800;color:${priC};font-size:13px">#${pri||"—"}</td>`:""}
+      <td><input type="text" value="${escapeHtml(b.label)}" data-bi="${i}" data-field="label" class="bkEdit" style="min-width:80px;font-size:11px"/></td>
+      <td><select data-bi="${i}" data-field="evId" class="bkEdit" style="font-size:11px">${cOpts||carOpts}</select></td>
+      <td>${socBar(b.soc??30)}<input type="range" min="0" max="100" value="${b.soc??30}" data-bi="${i}" data-field="soc" class="bkRange" style="width:70px;margin-top:3px"/></td>
+      <td><input type="date" value="${b.startDate||today()}" data-bi="${i}" data-field="startDate" class="bkEdit" style="font-size:11px"/></td>
+      <td><input type="date" value="${b.endDate||addDays(today(),1)}" data-bi="${i}" data-field="endDate" class="bkEdit" style="font-size:11px"/></td>
+      <td><input type="time" value="${b.dropTime||"18:00"}" data-bi="${i}" data-field="dropTime" class="bkEdit" style="width:80px;font-size:11px"/></td>
+      <td><input type="time" value="${b.pickTime||"07:00"}" data-bi="${i}" data-field="pickTime" class="bkEdit" style="width:80px;font-size:11px"/></td>
+      ${R?`<td>${ri?.chargerLbl?`<span class="badge bb" style="font-size:10px">${ri.chargerLbl}</span>`:`<span style="color:#2A4464">—</span>`}</td>
+      <td style="color:#94A3B8;font-size:11px">${ri?.startH!=null?htos(ri.startH):"—"}</td>
+      <td>${ri?stBadge(ri.status):`<span style="color:#2A4464">—</span>`}</td>`:""}
+      <td><button data-bi="${i}" class="bkDel" style="padding:3px 7px;border-radius:5px;background:rgba(239,68,68,.1);color:#EF4444;border:1px solid rgba(239,68,68,.2);font-size:10px">✕</button></td>
+    </tr>`;
+  });
+
+  const warns=R?.items.filter(v=>v.status==="none")||[];
+  // FRI chart
+  let friHtml="";
+  if(R){
+    const friData=R.fri;
+    const bars=friData.map((v,h)=>{const c=v>=80?"#10B981":v>=60?"#F59E0B":"#EF4444";return`<div style="flex:1;display:flex;flex-direction:column;align-items:center"><div style="font-size:7px;color:${c}">${v}%</div><div style="width:100%;height:${Math.max(3,v*.5)}px;background:${c};border-radius:2px 2px 0 0"></div></div>`;}).join("");
+    friHtml=`<div class="panel" style="margin-bottom:14px">
+      <div style="font-size:11px;font-weight:700;color:var(--green);margin-bottom:10px">🚗 مؤشر جاهزية الأسطول (Fleet Readiness Index)</div>
+      <div style="display:flex;align-items:flex-end;gap:2px;height:60px">${bars}</div>
+      <div style="font-size:10px;color:#334155;margin-top:6px">
+        أدنى جاهزية: الساعة <strong style="color:#EF4444">${friData.indexOf(Math.min(...friData))}:00</strong> (${Math.min(...friData)}%)
+        | أعلى: الساعة <strong style="color:#10B981">${friData.indexOf(Math.max(...friData))}:00</strong> (${Math.max(...friData)}%)
+      </div>
+    </div>`;
+  }
+
+  const el=document.createElement("div");
+  el.className="fade";
+  el.innerHTML=`
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:14px;flex-wrap:wrap;gap:10px">
+      <div>
+        <div style="font-size:20px;font-weight:800;color:#F0F9FF">جدولة الحجوزات والأولوية 📅</div>
+        <div style="font-size:11px;color:var(--mt);margin-top:3px">
+          Priority = إلحاح الموعد (45%) + قُرب الحجز (35%) + انخفاض البطارية (20%)
+        </div>
+      </div>
+      <div style="display:flex;gap:7px">
+        <button class="btn-g" id="btnAddBk">➕ إضافة حجز</button>
+        <button class="btn-g" id="btnDemoBk">🔄 حجوزات تجريبية</button>
+      </div>
+    </div>
+
+    <!-- Update bar -->
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;padding:11px 15px;background:${S.dirty?"rgba(16,185,129,.06)":"rgba(14,165,233,.04)"};border:1px solid ${S.dirty?"rgba(16,185,129,.25)":"var(--bdr)"};border-radius:9px">
+      <div style="flex:1">
+        <div style="font-size:12px;font-weight:700;color:${S.dirty?"#10B981":"#64748B"}">${S.dirty?"🔄 بيانات معدّلة — اضغط تحديث":"✓ الجدول محدَّث"}</div>
+        <div style="font-size:10px;color:#2A4464;margin-top:2px">بعد أي تعديل في SOC أو الأوقات اضغط تحديث لإعادة حساب الأولوية</div>
+      </div>
+      <button class="btn-upd" id="btnUpdateSched">🔄 تحديث الأولوية</button>
+    </div>
+
+    ${R?`<div style="display:grid;grid-template-columns:repeat(5,1fr);gap:9px;margin-bottom:14px">
+      ${kpiSm("الحجوزات",S.bookings.length,"","#38BDF8")}
+      ${kpiSm("طاقة مُخدَّمة",R.served+" kWh","","#10B981")}
+      ${kpiSm("الكفاءة",R.eff+"%","",effC(R.eff))}
+      ${kpiSm("تكلفة الطاقة",R.cost+" ر.س","","#F59E0B")}
+      ${kpiSm("ذروة الطلب",R.peakH+":00","","#A78BFA")}
+    </div>`:""}
+
+    ${R?`<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px">
+      <div class="sm"><div style="font-size:11px;font-weight:700;color:var(--b2);margin-bottom:8px">📈 منحنى الطلب الساعي</div>${hBars(R.hourly)}</div>
+      <div class="sm"><div style="font-size:11px;color:var(--mt);margin-bottom:6px">كفاءة الشحن</div>${effBar(R.eff,10)}</div>
+    </div>`:""}
+
+    ${friHtml}
+
+    <div class="panel" style="overflow-x:auto;margin-bottom:12px">
+      <table>
+        <thead><tr>
+          ${R?`<th>الأولوية</th>`:""}
+          <th>الحجز</th><th>السيارة</th><th>SOC</th>
+          <th>بداية</th><th>نهاية</th><th>التسليم</th><th>الاستلام</th>
+          ${R?`<th>الشاحن</th><th>بدء الشحن</th><th>الحالة</th>`:""}
+          <th></th>
+        </tr></thead>
+        <tbody>${rows||`<tr><td colspan="${R?12:8}" style="text-align:center;color:var(--mt);padding:28px">اضغط "إضافة حجز" أو "حجوزات تجريبية"</td></tr>`}</tbody>
+      </table>
+    </div>
+
+    ${warns.length?`<div style="margin-top:10px;padding:12px 14px;background:rgba(239,68,68,.07);border:1px solid rgba(239,68,68,.2);border-radius:9px">
+      <div style="font-size:12px;font-weight:700;color:var(--red);margin-bottom:6px">⚠️ ${warns.length} سيارة لن تُشحن بالكامل</div>
+      <div style="display:flex;flex-wrap:wrap;gap:5px">${warns.map(v=>`<span class="badge br">${S.bookings[v.i]?.label||"حجز"} — ${v.ce} kWh</span>`).join("")}</div>
+    </div>`:""}
+
+    <div style="display:flex;justify-content:space-between;margin-top:14px">
+      <button class="btn-g" id="btnBackInfra">← رجوع</button>
+      <button class="btn-p" id="btnToFin">التحليل المالي ←</button>
+    </div>`;
+  return el;
+}
+
+// ═══════════════════════════════════════════════════
+//  PHASE 5 — FINANCE
+// ═══════════════════════════════════════════════════
+function renderFinance(){
+  const F=calcFinance();
+  const A=S.analysis;
+
+  const el=document.createElement("div");
+  el.className="fade";
+  el.innerHTML=`
+    <div style="font-size:20px;font-weight:800;color:#F0F9FF;margin-bottom:16px">التحليل المالي الشامل 💰</div>
+
+    <!-- Main KPIs -->
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px">
+      <div class="panel" style="border-color:#94A3B833;text-align:center;padding:20px">
+        <div style="font-size:22px;font-weight:800;color:#94A3B8">${sar(F.totalInvest)}</div>
+        <div style="font-size:12px;color:#F0F9FF;margin-top:5px;font-weight:600">إجمالي الاستثمار</div>
+        <div style="font-size:10px;color:var(--mt);margin-top:3px">سيارات + بنية تحتية</div>
+      </div>
+      <div class="panel" style="border-color:${F.monthlyProfit>0?"rgba(16,185,129,.3)":"rgba(239,68,68,.3)"};text-align:center;padding:20px">
+        <div style="font-size:22px;font-weight:800;color:${F.monthlyProfit>0?"#10B981":"#EF4444"}">${sar(F.monthlyProfit)}</div>
+        <div style="font-size:12px;color:#F0F9FF;margin-top:5px;font-weight:600">الربح الشهري (إشغال 80%)</div>
+        <div style="font-size:10px;color:var(--mt);margin-top:3px">إيراد − تكلفة طاقة</div>
+      </div>
+      <div class="panel" style="border-color:${F.roiM<24?"rgba(16,185,129,.3)":F.roiM<60?"rgba(245,158,11,.3)":"rgba(239,68,68,.3)"};text-align:center;padding:20px">
+        <div style="font-size:22px;font-weight:800;color:${F.roiM<24?"#10B981":F.roiM<60?"#F59E0B":"#EF4444"}">${F.roiM<999?F.roiY+" سنة":"طويل"}</div>
+        <div style="font-size:12px;color:#F0F9FF;margin-top:5px;font-weight:600">استرداد الاستثمار</div>
+        <div style="font-size:10px;color:var(--mt);margin-top:3px">${F.roiM<999?F.roiM+" شهر":""}</div>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px">
+      <!-- Cost breakdown -->
+      <div class="panel">
+        <div style="font-size:12px;font-weight:700;color:var(--b2);margin-bottom:12px">📊 تفاصيل الاستثمار</div>
+        ${fRow("تكلفة الأسطول الكهربائي",sar(F.carCost),"#38BDF8")}
+        ${fRow("تكلفة البنية التحتية",sar(F.mixCost),"#818CF8")}
+        ${fRow("الإجمالي",sar(F.totalInvest),"#F59E0B",true)}
+      </div>
+      <!-- Fuel vs EV -->
+      <div class="panel">
+        <div style="font-size:12px;font-weight:700;color:var(--green);margin-bottom:12px">⚡ كهرباء مقابل بنزين (من بياناتك)</div>
+        ${fRow("تكلفة الطاقة الشهرية",sar(F.monthlyEnergy),"#10B981")}
+        ${fRow("تكلفة البنزين الشهرية (كانت)",sar(F.monthlyFuel),"#EF4444")}
+        ${fRow("الوفر الشهري",sar(F.monthlyFuel-F.monthlyEnergy),"#10B981")}
+        ${fRow("الوفر السنوي",sar(F.annualSaving),"#10B981",true)}
+      </div>
+    </div>
+
+    <!-- Break-even -->
+    <div class="panel" style="margin-bottom:14px;border-color:rgba(249,115,22,.2)">
+      <div style="font-size:12px;font-weight:700;color:#F97316;margin-bottom:12px">🎯 نقطة التعادل (Break-Even Analysis)</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+        <div>
+          <div style="font-size:11px;color:var(--mt);margin-bottom:5px">سعر البنزين الذي يجعل التحويل فورياً مربحاً</div>
+          <div style="font-size:26px;font-weight:800;color:#F97316">${F.breakEvenFuelPrice} ر.س/لتر</div>
+          <div style="font-size:10px;color:#2A4464;margin-top:3px">حالياً البنزين 95 بـ 0.90 ر.س — ${F.breakEvenFuelPrice<=0.90?"التحويل مربح الآن":"يحتاج ارتفاع السعر"}</div>
+        </div>
+        <div>
+          <div style="font-size:11px;color:var(--mt);margin-bottom:8px">لو سعر الكيلوواط تغيّر:</div>
+          ${[0.18,0.25,0.35].map(t=>{
+            const cost=Math.round((A?.daily_km.median||170)*0.18*t*30);
+            const profit=F.monthlyRev-cost;
+            const roi=F.totalInvest>0&&profit>0?Math.ceil(F.totalInvest/profit):999;
+            return`<div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid var(--bdr);font-size:11px">
+              <span style="color:#94A3B8">${t} ر.س/kWh</span>
+              <span style="color:#10B981">${sar(cost)}/شهر</span>
+              <span style="color:${roi<60?"#10B981":"#F59E0B"}">${roi<999?roi+" شهر":"طويل"}</span>
+            </div>`;
+          }).join("")}
+        </div>
+      </div>
+    </div>
+
+    <!-- Phased conversion -->
+    <div class="panel" style="margin-bottom:14px">
+      <div style="font-size:12px;font-weight:700;color:var(--b2);margin-bottom:12px">📈 خطة التحويل التدريجي (الأجدى أولاً)</div>
+      ${F.phases.map((p,i)=>`
+        <div style="display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--bdr)">
+          <div style="width:24px;height:24px;border-radius:50%;background:${i===0?"#10B981":i===1?"#38BDF8":"#475569"}22;border:2px solid ${i===0?"#10B981":i===1?"#38BDF8":"#475569"};display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;color:${i===0?"#10B981":i===1?"#38BDF8":"#475569"};flex-shrink:0">${i+1}</div>
+          <div style="flex:1">
+            <div style="font-size:12px;font-weight:700;color:#F0F9FF">${escapeHtml(p.name)} (${p.count} سيارة)</div>
+            <div style="font-size:10px;color:#475569;margin-top:2px">استثمار: ${sar(p.invest)}</div>
+          </div>
+          <div style="text-align:left">
+            <div style="font-size:13px;font-weight:800;color:#10B981">${sar(p.monthSaving)}/شهر</div>
+            <div style="font-size:10px;color:#475569">وفر متوقع</div>
+          </div>
+        </div>`).join("")}
+    </div>
+
+    <!-- Scenarios -->
+    <div class="panel" style="margin-bottom:14px">
+      <div style="font-size:12px;font-weight:700;color:var(--pur);margin-bottom:12px">📊 سيناريوهات الإشغال</div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px">
+        ${F.scenarios.map(sc=>`<div class="sm" style="text-align:center;border-color:${sc.roi<24?"rgba(16,185,129,.25)":sc.roi<60?"rgba(245,158,11,.25)":"rgba(239,68,68,.2)"}">
+          <div style="font-size:18px;font-weight:800;margin-bottom:8px">${sc.occ}%</div>
+          ${kpiSm("إيراد شهري",sar(sc.rev),"","#10B981")}
+          <div style="height:1px;background:var(--bdr);margin:8px 0"></div>
+          ${kpiSm("ربح شهري",sar(sc.prof),"",sc.prof>0?"#38BDF8":"#EF4444")}
+          <div style="height:1px;background:var(--bdr);margin:8px 0"></div>
+          ${kpiSm("استرداد",sc.roi<999?sc.roi+" شهر":"طويل","",sc.roi<24?"#10B981":sc.roi<60?"#F59E0B":"#EF4444")}
+        </div>`).join("")}
+      </div>
+    </div>
+
+    <div style="padding:9px 13px;background:rgba(14,165,233,.04);border:1px solid var(--bdr);border-radius:7px;font-size:11px;color:#475569;margin-bottom:14px">
+      📌 أسس الحسابات: تعرفة الكهرباء لكل kWh: ${S.tariff} ر.س · إيجار يومي ${sar(S.dailyRate)} · استهلاك EV: 0.18 kWh/كم
+      ${A?` · متوسط كيلومترات يومية من عقودك: ${A.daily_km.median} كم · CE متوسط: ${A.ce.median} kWh`:""}
+    </div>
+
+    <div style="display:flex;justify-content:space-between">
+      <button class="btn-g" id="btnBackSched">← رجوع</button>
+      <div style="display:flex;gap:8px">
+        <button class="btn-p" id="btnToPredict" style="background:linear-gradient(135deg,#6D28D9,#4C1D95)">🤖 التنبؤ بالطلب ←</button>
+        <button class="btn-g" id="btnReset">🔄 مشروع جديد</button>
+      </div>
+    </div>`;
+  return el;
+}
+
+// ═══════════════════════════════════════════════════
+//  CSV IMPORT
+// ═══════════════════════════════════════════════════
+function parseFile(file){
+  const r=new FileReader();
+  r.onload=ev=>{
+    const text=ev.target.result;
+    const firstLine=text.split("\n")[0];
+    const delim=firstLine.includes("\t")?"\t":firstLine.includes(";")?";":","
+    const lines=text.trim().split("\n");
+    if(lines.length<2){showToast("الملف فارغ","#EF4444");return;}
+    const out=[];
+    lines.slice(1).forEach((line,i)=>{
+      if(!line.trim())return;
+      const c=line.split(delim).map(s=>s.trim().replace(/"/g,""));
+      const carName=c[0]||"";
+      const spec=Object.hasOwn(DEFAULTS.CAR_MAP, carName) ? DEFAULTS.CAR_MAP[carName] : null;
+      const sd=c[3]||today(), ed=c[4]||addDays(sd,3);
+      out.push({
+        id:i+1, car_petrol:carName,
+        kp:+c[1]||0, kd:+c[2]||0,
+        start_date:sd, end_date:ed,
+        days:daysBetween(sd,ed),
+        pickup_h: c[5]?toh(c[5]):15,
+        dropoff_h:c[6]?toh(c[6]):18,
+        tank:+c[7]||55, fuel_grade:c[8]||"95",
+        daily_rate:+c[9]||250,
+        car_ev:spec?.ev||"", bs:spec?.bs||68, ke:spec?.ke||350,
+      });
+    });
+    if(out.length){S.contracts=out;S.analysis=null;render();showToast("✅ تم استيراد "+out.length+" عقد","#10B981");}
+    else showToast("❌ تعذّر قراءة الملف","#EF4444");
+  };
+  r.readAsText(file,"UTF-8");
+}
+
+// ═══════════════════════════════════════════════════
+//  MAIN RENDER
+// ═══════════════════════════════════════════════════
+
+// ═══════════════════════════════════════════════════════════════
+//  AI DEMAND PREDICTION ENGINE
+//  توزيع إحصائي مبني على بيانات الإدخال
+//  يتعلم من عقودك الحقيقية ويتنبأ بالطلب للأيام السبعة القادمة
+// ═══════════════════════════════════════════════════════════════
+
+const DAY_NAMES  = ["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
+const MON_NAMES  = ["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
+
+function buildDemandModel(contracts){
+  // ① بناء التوزيع الأسبوعي (أي يوم يكثر الطلب؟)
+  const dayDist  = Array(7).fill(0);   // الأحد=0 ... السبت=6
+  const monDist  = Array(12).fill(0);  // يناير=0 ... ديسمبر=11
+  const durDist  = {short:0, mid:0, long:0}; // 1-3 أيام / 4-7 / 8+
+  const carDist  = Object.create(null);
+
+  contracts.forEach(c=>{
+    try{
+      const d = new Date(c.start_date||c.startDate);
+      if(isNaN(d)) return;
+      dayDist[d.getDay()]++;
+      monDist[d.getMonth()]++;
+      const days = c.days||1;
+      if(days<=3)       durDist.short++;
+      else if(days<=7)  durDist.mid++;
+      else              durDist.long++;
+      const car = c.car_petrol||c.car||"";
+      if(car) carDist[car]=(carDist[car]||0)+1;
+    }catch(e){}
+  });
+
+  const n = contracts.length||1;
+
+  // ② حساب معاملات الموسمية لكل يوم (نسبة طلبه مقارنة بالمتوسط)
+  const avgPerDay = n/7;
+  const dayWeight = dayDist.map(d=>d/avgPerDay||1);
+
+  // ③ حساب معاملات الموسمية الشهرية
+  const avgPerMon = n/12;
+  const monWeight = monDist.map(m=>m/avgPerMon||1);
+
+  // ④ أكثر السيارات طلباً
+  const topCars = Object.entries(carDist)
+    .sort((a,b)=>b[1]-a[1])
+    .slice(0,3)
+    .map(([car,cnt])=>({car, pct:Math.round(cnt/n*100)}));
+
+  // ⑤ معامل الإيجار القصير (يؤثر على تكرار الشحن)
+  const shortPct = Math.round(durDist.short/n*100);
+
+  return { dayDist, monDist, dayWeight, monWeight, topCars, shortPct, n,
+    durDist:{
+      short: Math.round(durDist.short/n*100),
+      mid:   Math.round(durDist.mid/n*100),
+      long:  Math.round(durDist.long/n*100),
+    }
+  };
+}
+
+function predict7Days(model, totalCars){
+  if(!model) return null;
+  const today  = new Date();
+  const days   = [];
+
+  for(let i=1; i<=7; i++){
+    const d    = new Date(today);
+    d.setDate(d.getDate()+i);
+    const dow  = d.getDay();
+    const mon  = d.getMonth();
+
+    // التنبؤ = (إجمالي السيارات × وزن اليوم × وزن الشهر) مع عشوائية صغيرة (±10%)
+    const raw  = totalCars * (model.dayWeight[dow]||1) * (model.monWeight[mon]||1);
+    const pred = Math.min(totalCars, Math.max(1, Math.round(raw * (0.9 + Math.random()*0.2))));
+    const pct  = Math.round(pred/totalCars*100);
+
+    // مستوى الجاهزية المطلوب
+    const level = pct>=80?"عالٍ جداً":pct>=60?"مرتفع":pct>=40?"متوسط":"منخفض";
+    const color = pct>=80?"#EF4444":pct>=60?"#F59E0B":pct>=40?"#38BDF8":"#10B981";
+
+    // عدد السيارات المقترح شحنها
+    const chargeN = Math.ceil(pred * 1.15); // 15% هامش أمان
+
+    days.push({
+      date: d.toISOString().split("T")[0],
+      dow, mon,
+      dayName: DAY_NAMES[dow],
+      monName: MON_NAMES[mon],
+      pred, pct, level, color,
+      chargeN: Math.min(chargeN, totalCars),
+    });
+  }
+
+  // ⑥ تحديد يوم الذروة
+  const peakDay = days.reduce((a,b)=>b.pred>a.pred?b:a);
+  // ⑦ إجمالي الطاقة المتوقعة
+  const totalCE = S.analysis ? Math.round(days.reduce((a,d)=>a+d.pred*S.analysis.ce.mean,0)) : 0;
+
+  return { days, peakDay, totalCE };
+}
+
+// ── Monte Carlo للتنبؤ (confidence interval للأسبوع القادم) ──────
+function predictCI(model, totalCars, iterations=500){
+  if(!model||!totalCars) return null;
+  const weekly=[];
+  for(let i=0;i<iterations;i++){
+    let sum=0;
+    for(let d=1;d<=7;d++){
+      const date=new Date(); date.setDate(date.getDate()+d);
+      const dow=date.getDay(), mon=date.getMonth();
+      const raw=totalCars*(model.dayWeight[dow]||1)*(model.monWeight[mon]||1);
+      sum+=Math.min(totalCars,Math.max(0,Math.round(raw*(0.8+Math.random()*0.4))));
+    }
+    weekly.push(sum);
+  }
+  weekly.sort((a,b)=>a-b);
+  return{
+    p10: weekly[Math.floor(iterations*0.10)],
+    p50: weekly[Math.floor(iterations*0.50)],
+    p90: weekly[Math.floor(iterations*0.90)],
+  };
+}
+
+// ════════════════════════════════════════════════════════════════
+//  RENDER PREDICT
+// ════════════════════════════════════════════════════════════════
+function renderPredict(){
+  const contracts=S.contracts;
+  const totalCars=S.evFleet.reduce((a,v)=>a+v.count,0)||10;
+  const A=S.analysis;
+
+  if(contracts.length<5){
+    const el=document.createElement("div");
+    el.innerHTML=`<div style="text-align:center;padding:60px;color:var(--mt)">
+      أدخل عقوداً في المرحلة الأولى أولاً (5 على الأقل)
+    </div>`;
+    return el;
+  }
+
+  // بناء النموذج من بيانات المستخدم
+  const model  = buildDemandModel(contracts);
+  const pred7  = predict7Days(model, totalCars);
+  const ci     = predictCI(model, totalCars, 300);
+
+  // رسم شريط الأيام
+  const maxPred = Math.max(...pred7.days.map(d=>d.pred),1);
+  const bars = pred7.days.map(d=>{
+    const h=Math.round(d.pred/maxPred*80);
+    return `<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px">
+      <div style="font-size:11px;font-weight:800;color:${d.color}">${d.pred}</div>
+      <div style="width:100%;height:${Math.max(6,h)}px;background:${d.color};border-radius:4px 4px 0 0;opacity:.85"></div>
+      <div style="font-size:10px;color:#94A3B8;text-align:center">${d.dayName}</div>
+      <div style="font-size:9px;color:#334155">${d.date.slice(5)}</div>
+    </div>`;
+  }).join("");
+
+  // جدول الأيام
+  const tableRows = pred7.days.map((d,i)=>`<tr style="${d.dow===5||d.dow===6?"background:rgba(14,165,233,.03)":""}">
+    <td style="font-weight:800;color:${d.color};font-size:13px">${i+1}</td>
+    <td style="font-weight:700;color:#F0F9FF">${d.dayName}</td>
+    <td style="color:#94A3B8;font-size:11px">${d.date}</td>
+    <td><span style="font-size:16px;font-weight:800;color:${d.color}">${d.pred}</span>
+      <span style="font-size:10px;color:#475569"> سيارة (${d.pct}%)</span></td>
+    <td><span class="badge" style="background:${d.color}18;color:${d.color};border:1px solid ${d.color}33">${d.level}</span></td>
+    <td style="font-weight:700;color:#10B981">${d.chargeN} سيارة</td>
+    <td style="font-size:11px;color:#475569">${Math.round(d.chargeN*(A?.ce?.mean||67))} kWh</td>
+  </tr>`).join("");
+
+  // نموذج توزيع الأيام
+  const dayBarMax=Math.max(...model.dayDist,1);
+  const dayBars=model.dayDist.map((v,i)=>{
+    const pct=Math.round(v/dayBarMax*100);
+    const c=pct>=80?"#EF4444":pct>=50?"#F59E0B":"#38BDF8";
+    return`<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:2px">
+      <div style="font-size:9px;color:${c};font-weight:700">${v}</div>
+      <div style="width:100%;height:${Math.max(4,Math.round(pct*.5))}px;background:${c};border-radius:2px 2px 0 0"></div>
+      <div style="font-size:9px;color:#475569">${DAY_NAMES[i].slice(0,3)}</div>
+    </div>`;
+  }).join("");
+
+  const el=document.createElement("div");
+  el.className="fade";
+  el.innerHTML=`
+    <!-- HEADER -->
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:16px;flex-wrap:wrap;gap:10px">
+      <div>
+        <div style="display:flex;align-items:center;gap:10px">
+          <div style="font-size:20px;font-weight:800;color:#F0F9FF">التنبؤ بالطلب 🤖</div>
+          <span class="badge bp">AI Demand Forecasting</span>
+        </div>
+        <div style="font-size:11px;color:var(--mt);margin-top:3px">
+          يتعلم من عقودك الـ${contracts.length} التاريخية → يتنبأ بالطلب للأسبوع القادم
+        </div>
+      </div>
+    </div>
+
+    <!-- نموذج AI شرح -->
+    <div class="sci-box" style="margin-bottom:14px">
+      <div style="font-size:11px;font-weight:700;color:var(--pur);margin-bottom:8px">🧠 كيف يعمل نموذج التنبؤ؟</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:8px;font-size:10px;color:#64748B">
+        <div style="text-align:center;padding:8px;background:rgba(167,139,250,.06);border-radius:6px">
+          <div style="font-size:16px;margin-bottom:4px">①</div>
+          <div style="font-weight:700;color:var(--pur);margin-bottom:3px">تحليل البيانات</div>
+          <div>يستخرج توزيع الطلب لكل يوم وشهر من عقودك الحقيقية</div>
+        </div>
+        <div style="text-align:center;padding:8px;background:rgba(167,139,250,.06);border-radius:6px">
+          <div style="font-size:16px;margin-bottom:4px">②</div>
+          <div style="font-weight:700;color:var(--pur);margin-bottom:3px">معاملات الموسمية</div>
+          <div>يحسب وزن كل يوم مقارنة بالمتوسط</div>
+        </div>
+        <div style="text-align:center;padding:8px;background:rgba(167,139,250,.06);border-radius:6px">
+          <div style="font-size:16px;margin-bottom:4px">③</div>
+          <div style="font-weight:700;color:var(--pur);margin-bottom:3px">Monte Carlo CI</div>
+          <div>300 سيناريو لحساب نطاق الثقة للأسبوع القادم</div>
+        </div>
+        <div style="text-align:center;padding:8px;background:rgba(167,139,250,.06);border-radius:6px">
+          <div style="font-size:16px;margin-bottom:4px">④</div>
+          <div style="font-weight:700;color:var(--pur);margin-bottom:3px">توصية الشحن</div>
+          <div>يوصي بعدد السيارات المطلوب شحنها كل يوم مسبقاً</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- KPIs -->
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px">
+      <div class="sm" style="border-top:2px solid #A78BFA;text-align:center">
+        <div style="font-size:18px;font-weight:800;color:#A78BFA">${pred7.peakDay.dayName}</div>
+        <div style="font-size:10px;color:var(--mt);margin-top:3px">يوم الذروة المتوقع</div>
+        <div style="font-size:11px;color:#A78BFA;margin-top:2px">${pred7.peakDay.pred} حجز (${pred7.peakDay.pct}%)</div>
+      </div>
+      <div class="sm" style="border-top:2px solid #38BDF8;text-align:center">
+        <div style="font-size:18px;font-weight:800;color:#38BDF8">${ci?ci.p50:"-"}</div>
+        <div style="font-size:10px;color:var(--mt);margin-top:3px">إجمالي حجوزات الأسبوع (P50)</div>
+        <div style="font-size:11px;color:#334155;margin-top:2px">${ci?"["+ci.p10+" – "+ci.p90+"] 90% CI":""}</div>
+      </div>
+      <div class="sm" style="border-top:2px solid #F59E0B;text-align:center">
+        <div style="font-size:18px;font-weight:800;color:#F59E0B">${pred7.totalCE?pred7.totalCE.toLocaleString("ar-SA")+" kWh":"-"}</div>
+        <div style="font-size:10px;color:var(--mt);margin-top:3px">طاقة شحن متوقعة للأسبوع</div>
+        <div style="font-size:11px;color:#334155;margin-top:2px">${pred7.totalCE?Math.round(pred7.totalCE*S.tariff)+" ر.س":""}</div>
+      </div>
+      <div class="sm" style="border-top:2px solid #10B981;text-align:center">
+        <div style="font-size:18px;font-weight:800;color:#10B981">${model.shortPct}%</div>
+        <div style="font-size:10px;color:var(--mt);margin-top:3px">إيجار قصير (1-3 أيام)</div>
+        <div style="font-size:11px;color:#334155;margin-top:2px">يتطلب شحناً أسرع</div>
+      </div>
+    </div>
+
+    <!-- Forecast chart -->
+    <div class="panel" style="margin-bottom:14px">
+      <div style="font-size:12px;font-weight:700;color:#F0F9FF;margin-bottom:14px">
+        📈 توقع الطلب — 7 أيام قادمة
+        <span style="font-size:10px;font-weight:400;color:var(--mt);margin-right:8px">بناءً على أنماط عقودك التاريخية</span>
+      </div>
+      <div style="display:flex;align-items:flex-end;gap:8px;height:110px;margin-bottom:6px">${bars}</div>
+      <div style="display:flex;justify-content:space-between;font-size:10px;color:#334155;margin-top:6px;padding-top:6px;border-top:1px solid var(--bdr)">
+        <span>🔴 طلب عالٍ جداً ≥80%</span>
+        <span>🟡 مرتفع 60-79%</span>
+        <span>🔵 متوسط 40-59%</span>
+        <span>🟢 منخفض &lt;40%</span>
+      </div>
+    </div>
+
+    <!-- Forecast table -->
+    <div class="panel" style="overflow-x:auto;margin-bottom:14px">
+      <div style="font-size:12px;font-weight:700;color:#F0F9FF;margin-bottom:12px">📋 جدول التوصيات اليومية</div>
+      <table>
+        <thead><tr>
+          <th>#</th><th>اليوم</th><th>التاريخ</th>
+          <th>الطلب المتوقع</th><th>مستوى الطلب</th>
+          <th>سيارات للشحن</th><th>طاقة الشحن</th>
+        </tr></thead>
+        <tbody>${tableRows}</tbody>
+      </table>
+    </div>
+
+    <!-- Model insights -->
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px">
+      <!-- يومي توزيع -->
+      <div class="panel">
+        <div style="font-size:11px;font-weight:700;color:var(--b2);margin-bottom:10px">
+          📊 توزيع الطلب الأسبوعي (من عقودك)
+        </div>
+        <div style="display:flex;align-items:flex-end;gap:4px;height:60px;margin-bottom:4px">${dayBars}</div>
+        <div style="font-size:10px;color:#475569;margin-top:6px">
+          أعلى طلب: <strong style="color:#F59E0B">${DAY_NAMES[model.dayDist.indexOf(Math.max(...model.dayDist))]}</strong>
+          (${Math.max(...model.dayDist)} عقد)
+        </div>
+      </div>
+
+      <!-- مدة الإيجار -->
+      <div class="panel">
+        <div style="font-size:11px;font-weight:700;color:var(--b2);margin-bottom:10px">
+          🚗 توزيع مدة الإيجار (من عقودك)
+        </div>
+        ${[
+          {l:"قصير (1–3 أيام)",v:model.durDist.short,c:"#10B981",note:"شحن يومي مكثف"},
+          {l:"متوسط (4–7 أيام)",v:model.durDist.mid,c:"#38BDF8",note:"شحن دوري"},
+          {l:"طويل (8+ أيام)",v:model.durDist.long,c:"#A78BFA",note:"شحن أسبوعي"},
+        ].map(r=>`<div style="margin-bottom:8px">
+          <div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:3px">
+            <span style="color:#94A3B8">${r.l}</span>
+            <span style="font-weight:700;color:${r.c}">${r.v}%</span>
+          </div>
+          <div style="height:6px;border-radius:3px;background:var(--bdr2);overflow:hidden">
+            <div style="height:100%;width:${r.v}%;background:${r.c};border-radius:3px"></div>
+          </div>
+          <div style="font-size:9px;color:#334155;margin-top:2px">${r.note}</div>
+        </div>`).join("")}
+        <div style="font-size:10px;color:#475569;margin-top:6px">
+          أكثر الطرازات طلباً:
+          ${model.topCars.map(c=>`<span class="badge bb" style="font-size:9px;margin-right:3px">${escapeHtml(c.car.split(" ").pop())} (${c.pct}%)</span>`).join("")}
+        </div>
+      </div>
+    </div>
+
+    <!-- Confidence interval -->
+    ${ci?`<div class="panel" style="margin-bottom:14px;border-color:rgba(167,139,250,.25)">
+      <div style="font-size:12px;font-weight:700;color:var(--pur);margin-bottom:12px">
+        🎯 نطاق الثقة للأسبوع القادم (Monte Carlo — 300 سيناريو)
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px">
+        <div style="padding:12px;background:rgba(239,68,68,.07);border:1px solid rgba(239,68,68,.2);border-radius:8px;text-align:center">
+          <div style="font-size:22px;font-weight:800;color:#EF4444">${ci.p10}</div>
+          <div style="font-size:10px;color:#475569;margin-top:3px">P10 — أسوأ سيناريو (10%)</div>
+          <div style="font-size:10px;color:#475569">حجز في الأسبوع</div>
+        </div>
+        <div style="padding:12px;background:rgba(56,189,248,.07);border:1px solid rgba(56,189,248,.2);border-radius:8px;text-align:center">
+          <div style="font-size:22px;font-weight:800;color:#38BDF8">${ci.p50}</div>
+          <div style="font-size:10px;color:#475569;margin-top:3px">P50 — السيناريو الأرجح</div>
+          <div style="font-size:10px;color:#475569">التخطيط على هذا الأساس</div>
+        </div>
+        <div style="padding:12px;background:rgba(16,185,129,.07);border:1px solid rgba(16,185,129,.2);border-radius:8px;text-align:center">
+          <div style="font-size:22px;font-weight:800;color:#10B981">${ci.p90}</div>
+          <div style="font-size:10px;color:#475569;margin-top:3px">P90 — أفضل سيناريو (10%)</div>
+          <div style="font-size:10px;color:#475569">حجز في الأسبوع</div>
+        </div>
+      </div>
+      <div style="margin-top:10px;padding:8px 12px;background:rgba(14,165,233,.04);border-radius:6px;font-size:10px;color:#475569">
+        📌 التوصية: خطط على أساس <strong style="color:#38BDF8">P50 = ${ci.p50} حجز</strong> وجهّز طاقة شحن إضافية لـ
+        <strong style="color:#F59E0B">P90 = ${ci.p90} حجز</strong> في أوقات الذروة
+      </div>
+    </div>`:""}
+
+    <!-- Alert peak day -->
+    ${pred7.peakDay.pct>=70?`<div style="padding:14px 16px;background:rgba(239,68,68,.07);border:1px solid rgba(239,68,68,.22);border-radius:10px;margin-bottom:14px">
+      <div style="font-size:13px;font-weight:700;color:#EF4444;margin-bottom:5px">
+        ⚠️ تحذير مسبق — ذروة الطلب المتوقعة: ${pred7.peakDay.dayName} ${pred7.peakDay.date}
+      </div>
+      <div style="font-size:11px;color:#94A3B8;line-height:1.8">
+        الطلب المتوقع: <strong style="color:#EF4444">${pred7.peakDay.pred} سيارة (${pred7.peakDay.pct}% من أسطولك)</strong><br/>
+        اشحن <strong style="color:#10B981">${pred7.peakDay.chargeN} سيارة على الأقل</strong> قبل هذا اليوم
+        | طاقة مطلوبة: <strong style="color:#F59E0B">${Math.round(pred7.peakDay.chargeN*(S.analysis?.ce?.mean||67))} kWh</strong>
+      </div>
+    </div>`:""}
+
+    <div style="display:flex;justify-content:space-between">
+      <button class="btn-g" id="btnBackFin">← رجوع</button>
+      <button class="btn-g" id="btnReset2">🔄 مشروع جديد</button>
+    </div>`;
+  return el;
+}
+
+function render(){
+  document.getElementById("stbar").innerHTML=stepBar();
+  document.getElementById("modeLabel").textContent=S.sciMode?"الوضع العلمي":"وضع صاحب المحل";
+  document.getElementById("modeIcon").textContent=S.sciMode?"🔬":"👤";
+  const main=document.getElementById("main");
+  main.innerHTML="";
+  let el;
+  if(S.phase==="contracts")      el=renderContracts();
+  else if(S.phase==="evfleet")   el=renderEVFleet();
+  else if(S.phase==="infra")     el=renderInfra();
+  else if(S.phase==="schedule")  el=renderSchedule();
+  else if(S.phase==="predict")    el=renderPredict();
+  else                            el=renderFinance();
+  main.appendChild(el);
+  bindEvents();
+}
+
+// ═══════════════════════════════════════════════════
+//  EVENT BINDING
+// ═══════════════════════════════════════════════════
+function bindEvents(){
+  // Mode toggle
+  document.getElementById("modeToggle")?.addEventListener("click",()=>{S.sciMode=!S.sciMode;render();});
+
+  // ── Phase 1 ──
+  document.getElementById("btnAnalyze")?.addEventListener("click",()=>{
+    if(S.contracts.length<5){showToast("أضف 5 عقود على الأقل","#EF4444");return;}
+    const r=analyzeContracts(S.contracts);
+    if(r){S.analysis=r;showToast("✅ تم التحليل — "+r.n+" عقد صالح","#10B981");render();}
+    else showToast("تعذّر التحليل","#EF4444");
+  });
+  document.getElementById("btnToFleet")?.addEventListener("click",()=>{S.phase="evfleet";render();});
+  document.getElementById("btnDemo")?.addEventListener("click",()=>{S.contracts=makeDemo();S.analysis=null;render();});
+  document.getElementById("btnAddCt")?.addEventListener("click",()=>{
+    const id=S.contracts.length?Math.max(...S.contracts.map(c=>c.id))+1:1;
+    const spec=DEFAULTS.CAR_MAP["Toyota Camry"];
+    S.contracts.push({id,car_petrol:"Toyota Camry",kp:0,kd:0,start_date:today(),end_date:addDays(today(),3),days:3,pickup_h:15,dropoff_h:18,tank:70,fuel_grade:"95",daily_rate:250,car_ev:spec.ev,bs:spec.bs,ke:spec.ke});
+    S.analysis=null;render();
+  });
+  document.getElementById("btnTmpl")?.addEventListener("click",()=>{
+    const csv="\ufeffcar_model,pickup_odometer_km,return_odometer_km,pickup_date,return_date,pickup_time,return_time,tank_liters,fuel_grade,daily_rate_sar\nToyota Camry,20000,20540,2026-01-08,2026-01-11,08:30,20:00,65,95,230\nKia Cerato,15400,15740,2026-01-09,2026-01-11,09:00,19:30,50,91,160\nHyundai Accent,30000,30640,2026-01-10,2026-01-14,07:30,18:30,45,91,175\nToyota Corolla,9040,9200,2026-01-12,2026-01-13,10:00,21:00,50,91,190\nNissan Sunny,41000,41450,2026-01-13,2026-01-16,08:00,20:30,45,91,150\nHonda Accord,6520,6780,2026-01-15,2026-01-17,09:30,19:00,55,95,215\n";
+    const a=document.createElement("a");a.href="data:text/csv;charset=utf-8,"+encodeURIComponent(csv);a.download="عقود_نموذج.csv";a.click();
+  });
+
+  const dz=document.getElementById("dropzone");
+  const cf=document.getElementById("csvFile");
+  if(dz){
+    dz.addEventListener("click",()=>cf?.click());
+    dz.addEventListener("dragover",e=>{e.preventDefault();dz.style.borderColor="#38BDF8";});
+    dz.addEventListener("dragleave",()=>dz.style.borderColor="");
+    dz.addEventListener("drop",e=>{e.preventDefault();dz.style.borderColor="";const f=e.dataTransfer.files[0];if(f)parseFile(f);});
+  }
+  cf?.addEventListener("change",e=>{const f=e.target.files[0];if(f)parseFile(f);});
+
+  // City + temperature handlers
+  document.getElementById("citySelect")?.addEventListener("change",e=>{
+    const val=e.target.value;
+    if(val==="__custom__"){
+      S.city="__custom__";
+      // keep customTemp as is or set default
+      if(S.customTemp==null) S.customTemp=40;
+    } else {
+      S.city=val;
+      S.customTemp=null; // use city default temp
+    }
+    S.analysis=null;render();
+  });
+
+  document.getElementById("tempInp")?.addEventListener("change",e=>{
+    const t=Math.max(15,Math.min(60,+e.target.value||40));
+    S.customTemp=t;
+    if(S.city!=="__custom__"){
+      // User overriding city default — keep city but use custom temp
+      S.customTemp=t;
+    }
+    S.analysis=null;render();
+  });
+
+  document.getElementById("tempInp")?.addEventListener("input",e=>{
+    // Live update the factor display without full re-render
+    const t=Math.max(15,Math.min(60,+e.target.value||25));
+    const hf=calcHeatFactor(t);
+    const factorEl=e.target.closest(".sm")?.querySelector("[data-hf]");
+    // Just re-render the small block
+    S.customTemp=t;
+  });
+  const ts=document.getElementById("tariffSlider"),tv=document.getElementById("tariffVal");
+  if(ts)ts.addEventListener("input",()=>{S.tariff=+ts.value;if(tv)tv.textContent=S.tariff.toFixed(2);});
+  document.getElementById("rateInp")?.addEventListener("change",e=>{S.dailyRate=+e.target.value||300;});
+
+  document.querySelectorAll(".ctEdit").forEach(inp=>{
+    inp.addEventListener("change",()=>{
+      const i=+inp.dataset.ci,f=inp.dataset.field;
+      if(f==="car_petrol"){
+        const spec=DEFAULTS.CAR_MAP[inp.value];
+        S.contracts[i].car_petrol=inp.value;
+        if(spec){S.contracts[i].car_ev=spec.ev;S.contracts[i].bs=spec.bs;S.contracts[i].ke=spec.ke;}
+      } else {
+        S.contracts[i][f]=["kp","kd","tank","daily_rate"].includes(f)?+inp.value:inp.value;
+      }
+      if(f==="start_date"||f==="end_date")S.contracts[i].days=daysBetween(S.contracts[i].start_date,S.contracts[i].end_date);
+      S.analysis=null;render();
+    });
+  });
+  document.querySelectorAll(".ctTime").forEach(inp=>{
+    inp.addEventListener("change",()=>{S.contracts[+inp.dataset.ci][inp.dataset.field]=toh(inp.value);S.analysis=null;render();});
+  });
+  document.querySelectorAll(".ctDel").forEach(btn=>{
+    btn.addEventListener("click",()=>{S.contracts.splice(+btn.dataset.deli,1);S.analysis=null;render();});
+  });
+
+  // ── Phase 2 ──
+  document.getElementById("btnAddEV")?.addEventListener("click",()=>{
+    const id=S.evFleet.length?Math.max(...S.evFleet.map(v=>v.id))+1:1;
+    const rec=S.analysis?.recBat_p75||68;
+    S.evFleet.push({id,name:"سيارة كهربائية",bs:rec,ke:400,price:120000,count:1});render();
+  });
+  document.getElementById("btnAutoEV")?.addEventListener("click",()=>{
+    // Build EV fleet from contract mappings
+    const evMap={};
+    S.contracts.forEach(c=>{
+      if(c.car_ev&&c.bs&&c.ke){
+        const key=c.car_ev;
+        if(!evMap[key])evMap[key]={name:c.car_ev,bs:c.bs,ke:c.ke,count:0,price:120000};
+        evMap[key].count++;
+      }
+    });
+    const id_start=S.evFleet.length?Math.max(...S.evFleet.map(v=>v.id))+1:1;
+    Object.values(evMap).forEach((v,i)=>S.evFleet.push({...v,id:id_start+i}));
+    showToast("✅ تم استيراد "+Object.keys(evMap).length+" طراز من العقود","#10B981");render();
+  });
+  document.getElementById("btnBackCt")?.addEventListener("click",()=>{S.phase="contracts";render();});
+  document.getElementById("btnToInfra")?.addEventListener("click",()=>{S.infraResult=analyzeInfra();S.phase="infra";render();});
+
+  document.querySelectorAll(".evEdit").forEach(inp=>{
+    inp.addEventListener("change",()=>{
+      const i=+inp.dataset.ei,f=inp.dataset.field;
+      S.evFleet[i][f]=["bs","ke","price"].includes(f)?+inp.value:inp.value;render();
+    });
+  });
+  document.querySelectorAll(".evCnt").forEach(btn=>{
+    btn.addEventListener("click",()=>{const i=+btn.dataset.evi,d=+btn.dataset.delta;S.evFleet[i].count=Math.max(1,S.evFleet[i].count+d);render();});
+  });
+  document.querySelectorAll(".evDel").forEach(btn=>{btn.addEventListener("click",()=>{S.evFleet.splice(+btn.dataset.evi,1);render();});});
+
+  // ── Phase 3 ──
+  document.getElementById("btnUseBest")?.addEventListener("click",()=>{
+    const best=(S.infraResult||analyzeInfra())?.[0];
+    if(best){S.chargerMix=[{chId:best.id,count:best.optN}];render();}
+  });
+  document.getElementById("btnAddMix")?.addEventListener("click",()=>{S.chargerMix.push({chId:"ac7",count:1});render();});
+  document.getElementById("btnBackEV")?.addEventListener("click",()=>{S.phase="evfleet";render();});
+  document.getElementById("btnToSched")?.addEventListener("click",()=>{S.phase="schedule";render();});
+  document.querySelectorAll(".mixSel").forEach(sel=>{sel.addEventListener("change",()=>{S.chargerMix[+sel.dataset.mi].chId=sel.value;render();});});
+  document.querySelectorAll(".mixCnt").forEach(btn=>{btn.addEventListener("click",()=>{const i=+btn.dataset.mi,d=+btn.dataset.delta;S.chargerMix[i].count=Math.max(1,S.chargerMix[i].count+d);render();});});
+  document.querySelectorAll(".mixDel").forEach(btn=>{btn.addEventListener("click",()=>{S.chargerMix.splice(+btn.dataset.mi,1);render();});});
+
+  // Manual charger price inputs
+  document.querySelectorAll(".priceInp").forEach(inp=>{
+    inp.addEventListener("change",()=>{
+      const chid=inp.dataset.chid, field=inp.dataset.field;
+      const val=+inp.value||null;
+      if(!S.chargerPrices[chid]) S.chargerPrices[chid]={unit:null,inst:null};
+      S.chargerPrices[chid][field]=val;
+      S.infraResult=analyzeInfra(); // Recalculate with new prices
+      render();
+      showToast("✅ تم تحديث السعر — إعادة حساب البنية التحتية","#10B981");
+    });
+  });
+
+  // ── Phase 4 ──
+  document.getElementById("btnAddBk")?.addEventListener("click",()=>{
+    const id=S.bookings.length?Math.max(...S.bookings.map(b=>b.id))+1:1;
+    const ev=S.evFleet[0];
+    S.bookings.push({id,label:"حجز "+id,evId:ev?.id||1,soc:30,startDate:today(),endDate:addDays(today(),2),dropTime:"18:00",pickTime:"07:00"});
+    S.dirty=true;render();
+  });
+  document.getElementById("btnDemoBk")?.addEventListener("click",()=>{
+    const cars=S.evFleet.flatMap(v=>Array.from({length:v.count},()=>v.id));
+    if(!cars.length){showToast("أضف سيارات أولاً","#EF4444");return;}
+    S.bookings=Array.from({length:Math.min(8,cars.length*2)},(_,i)=>{
+      const s=addDays(today(),Math.floor(Math.random()*3));
+      return{id:i+1,label:"حجز "+(i+1),evId:cars[i%cars.length],
+        soc:15+Math.floor(Math.random()*60),
+        startDate:s,endDate:addDays(s,1+Math.floor(Math.random()*4)),
+        dropTime:String(17+Math.floor(Math.random()*4)).padStart(2,"0")+":00",
+        pickTime:String(6+Math.floor(Math.random()*4)).padStart(2,"0")+":00"};
+    });
+    S.dirty=true;render();
+  });
+  document.getElementById("btnUpdateSched")?.addEventListener("click",()=>{
+    S.schedResult=runSchedule();S.dirty=false;
+    showToast("✅ تم تحديث الأولوية","#10B981");render();
+  });
+  document.getElementById("btnBackInfra")?.addEventListener("click",()=>{S.phase="infra";render();});
+  document.getElementById("btnToFin")?.addEventListener("click",()=>{S.phase="finance";render();});
+
+  document.querySelectorAll(".bkEdit").forEach(inp=>{
+    inp.addEventListener("change",()=>{
+      const i=+inp.dataset.bi,f=inp.dataset.field;
+      S.bookings[i][f]=f==="evId"?+inp.value:inp.value;S.dirty=true;render();
+    });
+  });
+  document.querySelectorAll(".bkRange").forEach(inp=>{
+    inp.addEventListener("input",()=>{S.bookings[+inp.dataset.bi].soc=+inp.value;S.dirty=true;render();});
+  });
+  document.querySelectorAll(".bkDel").forEach(btn=>{
+    btn.addEventListener("click",()=>{S.bookings.splice(+btn.dataset.bi,1);S.dirty=true;S.schedResult=null;render();});
+  });
+
+  // ── Phase 5 ──
+  document.getElementById("btnBackSched")?.addEventListener("click",()=>{S.phase="schedule";render();});
+  document.getElementById("btnReset")?.addEventListener("click",()=>{
+    Object.assign(S,{phase:"contracts",contracts:[],analysis:null,evFleet:[],chargerMix:[],infraResult:null,bookings:[],schedResult:null,dirty:false});render();
+  });
+
+  // ── Phase 6 Predict ──
+  document.getElementById("btnToPredict")?.addEventListener("click",()=>{S.phase="predict";render();});
+  document.getElementById("btnBackFin")?.addEventListener("click",()=>{S.phase="finance";render();});
+  document.getElementById("btnReset2")?.addEventListener("click",()=>{
+    Object.assign(S,{phase:"contracts",contracts:[],analysis:null,evFleet:[],chargerMix:[],infraResult:null,bookings:[],schedResult:null,dirty:false});render();
+  });
+}
+
+window.goPhase=goPhase;
+
+// Init with demo data
+S.contracts=makeDemo();
+render();
+</script>
+</body>
+</html>
