@@ -1,0 +1,7 @@
+﻿car_model,pickup_odometer_km,return_odometer_km,pickup_date,return_date,pickup_time,return_time,tank_liters,fuel_grade,daily_rate_sar
+Toyota Camry,20000,20540,2026-01-08,2026-01-11,08:30,20:00,65,95,230
+Kia Cerato,15400,15740,2026-01-09,2026-01-11,09:00,19:30,50,91,160
+Hyundai Accent,30000,30640,2026-01-10,2026-01-14,07:30,18:30,45,91,175
+Toyota Corolla,9040,9200,2026-01-12,2026-01-13,10:00,21:00,50,91,190
+Nissan Sunny,41000,41450,2026-01-13,2026-01-16,08:00,20:30,45,91,150
+Honda Accord,6520,6780,2026-01-15,2026-01-17,09:30,19:00,55,95,215
